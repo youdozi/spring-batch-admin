@@ -17,26 +17,19 @@ package org.springframework.batch.admin.service;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.ArrayList;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.context.ResourceLoaderAware;
 import org.springframework.core.io.ContextResource;
-import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
-import org.springframework.core.io.support.ResourcePatternResolver;
-import org.springframework.core.io.support.ResourcePatternUtils;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.util.Assert;
 
 /**
@@ -47,19 +40,11 @@ import org.springframework.util.Assert;
  * @author Dave Syer
  * 
  */
-public class LocalFileService implements FileService, InitializingBean, ResourceLoaderAware {
+public class LocalFileService implements FileService, InitializingBean {
 
 	private File outputDir = new File(System.getProperty("java.io.tmpdir", "/tmp"), "batch/files");
 
-	private static final Log logger = LogFactory.getLog(LocalFileService.class);
-
-	private ResourceLoader resourceLoader = new DefaultResourceLoader();
-
 	private FileSender fileSender;
-
-	public void setResourceLoader(ResourceLoader resourceLoader) {
-		this.resourceLoader = resourceLoader;
-	}
 
 	public void setFileSender(FileSender fileSender) {
 		this.fileSender = fileSender;
@@ -74,168 +59,91 @@ public class LocalFileService implements FileService, InitializingBean, Resource
 		this.outputDir = outputDir;
 	}
 
-	public void afterPropertiesSet() throws Exception {
+	public void afterPropertiesSet() throws IOException {
 		Assert.state(fileSender != null, "A FileSender must be provided");
-		if (!outputDir.exists()) {
-			Assert.state(outputDir.mkdirs(), "Cannot create output directory " + outputDir);
+		var path = outputDir.toPath().toAbsolutePath().normalize();
+		Files.createDirectories(path);
+		if (!path.equals(path.toRealPath()) || !Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
+			throw new IllegalStateException("Upload directory must be a real directory without symbolic links");
 		}
-		Assert.state(outputDir.exists(), "Output directory does not exist " + outputDir);
-		Assert.state(outputDir.isDirectory(), "Output file is not a directory " + outputDir);
+		outputDir = path.toFile();
 	}
 
 	public FileInfo createFile(String path) throws IOException {
-
 		path = sanitize(path);
-
-		Assert.hasText(path, "The file path must not be empty");
-
-		String name = path.substring(path.lastIndexOf("/") + 1);
-		String parent = path.substring(0, path.lastIndexOf(name));
-		if (parent.endsWith("/")) {
-			parent = parent.substring(0, parent.length() - 1);
-		}
-
-		File directory = new File(outputDir, parent);
-
-		try {
-			if(!new URI(directory.getAbsolutePath()).normalize().getPath().startsWith(this.outputDir.getAbsolutePath())) {
-				throw new IllegalArgumentException("Can not write to directory: " + directory.getAbsolutePath());
-			}
-		}
-		catch (URISyntaxException e) {
-			throw new IOException(e);
-		}
-
-		directory.mkdirs();
-		Assert.state(directory.exists() && directory.isDirectory(), "Could not create directory: " + directory);
-
-		FileInfo result = new FileInfo(path);
-		File dest = new File(outputDir, result.getFileName());
-		dest.createNewFile();
-
+		var result = new FileInfo(path);
+		var dest = resolve(result.getFileName());
+		Files.createDirectories(dest.getParent());
+		Files.createFile(dest);
 		return result;
-
-	}
-
-	/**
-	 * @param target the target file
-	 * @return the path to the file from the base output directory
-	 */
-	private String extractPath(File target) {
-		String outputPath = outputDir.getAbsolutePath();
-		return target.getAbsolutePath().substring(outputPath.length() + 1).replace("\\", "/");
 	}
 
 	public boolean publish(FileInfo dest) throws IOException {
-		String path = dest.getPath();
-		fileSender.send(getResource(path).getFile());
+		fileSender.send(getResource(dest.getPath()).getFile());
 		return true;
 	}
 
 	public int countFiles() {
-		ResourcePatternResolver resolver = ResourcePatternUtils.getResourcePatternResolver(resourceLoader);
-		Resource[] resources;
 		try {
-			resources = resolver.getResources("file:///" + outputDir.getAbsolutePath() + "/**");
+			return files("**").size();
 		}
-		catch (IOException e) {
-			throw new IllegalStateException("Unexpected problem resolving files", e);
+		catch (IOException ex) {
+			throw new IllegalStateException("Cannot list files", ex);
 		}
-		return resources.length;
 	}
 
 	public List<FileInfo> getFiles(int startFile, int pageSize) throws IOException {
-
-		List<FileInfo> files = getFiles("**");
-
-		String path = "";
-		int count = 0;
-		for (FileInfo info : files) {
-			FileInfo shortInfo = info.shortPath();
-			if (!path.equals(shortInfo.getPath())) {
-				files.set(count, shortInfo);
-				path = shortInfo.getPath();
-			}
-			count++;
-		}
-
-		return new ArrayList<FileInfo>(files.subList(startFile, Math.min(startFile + pageSize, files.size())));
-
+		return files("**").stream().map(FileInfo::shortPath).skip(startFile).limit(pageSize).toList();
 	}
 
-	private List<FileInfo> getFiles(String pattern) {
-		ResourcePatternResolver resolver = ResourcePatternUtils.getResourcePatternResolver(resourceLoader);
-		List<Resource> resources = new ArrayList<Resource>();
-
-		if (!pattern.startsWith("/")) {
-			pattern = "/" + outputDir.getAbsolutePath() + "/" + pattern;
+	private List<FileInfo> files(String pattern) throws IOException {
+		var root = outputDir.toPath();
+		var matcher = new AntPathMatcher();
+		try (var files = Files.walk(root)) {
+			return files.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
+					.map(path -> root.relativize(path).toString().replace(File.separatorChar, '/'))
+					.filter(path -> matcher.match(pattern, path))
+					.map(FileInfo::new).sorted().toList();
 		}
-		if (!pattern.startsWith("file:")) {
-			pattern = "file:///" + pattern;
-		}
-
-		try {
-			resources = Arrays.asList(resolver.getResources(pattern));
-		}
-		catch (IOException e) {
-			logger.debug("Cannot locate files " + pattern, e);
-			return new ArrayList<FileInfo>();
-		}
-
-		List<FileInfo> files = new ArrayList<FileInfo>();
-		for (Resource resource : resources) {
-			File file;
-			try {
-				file = resource.getFile();
-				if (file.isFile()) {
-					FileInfo info = new FileInfo(extractPath(file));
-					files.add(info);
-				}
-			}
-			catch (IOException e) {
-				logger.debug("Cannot locate file " + resource, e);
-			}
-		}
-
-		Collections.sort(files);
-		return new ArrayList<FileInfo>(files);
-
 	}
 
 	public int delete(String pattern) throws IOException {
-
-		ResourcePatternResolver resolver = ResourcePatternUtils.getResourcePatternResolver(resourceLoader);
-		if (!pattern.startsWith("/")) {
-			pattern = "/" + outputDir.getAbsolutePath() + "/" + pattern;
-		}
-		if (!pattern.startsWith("file:")) {
-			pattern = "file:///" + pattern;
-		}
-
-		Resource[] resources = resolver.getResources(pattern);
-
-		int count = 0;
-		for (Resource resource : resources) {
-			File file = resource.getFile();
-			if (file.isFile()) {
-				count++;
-				FileUtils.deleteQuietly(file);
+		int deleted = 0;
+		for (FileInfo file : files(sanitize(pattern))) {
+			if (Files.deleteIfExists(resolve(file.getPath()))) {
+				deleted++;
 			}
 		}
-
-		return count;
-
+		return deleted;
 	}
 
 	public Resource getResource(String path) {
+		String name = sanitize(path);
+		var info = new FileInfo(name);
+		try {
+			var direct = resolve(name);
+			if (Files.isRegularFile(direct, LinkOption.NOFOLLOW_LINKS)) {
+				return new FileServiceResource(direct.toFile(), name);
+			}
+			var matches = files(info.getPattern());
+			var file = resolve(matches.isEmpty() ? info.getFileName() : matches.get(0).getPath());
+			return new FileServiceResource(file.toFile(), name);
+		}
+		catch (IOException ex) {
+			throw new UncheckedIOException("Cannot resolve file", ex);
+		}
+	}
 
-		path = sanitize(path);
-		FileInfo pattern = new FileInfo(path);
-		List<FileInfo> files = getFiles(pattern.getPattern());
-		FileInfo info = files.isEmpty() ? pattern : files.get(0);
-		File file = new File(outputDir, info.getFileName());
-		return new FileServiceResource(file, path);
-
+	private Path resolve(String name) {
+		var root = outputDir.toPath();
+		var resolved = root;
+		for (Path segment : Path.of(sanitize(name))) {
+			resolved = resolved.resolve(segment);
+			if (Files.isSymbolicLink(resolved)) {
+				throw new IllegalArgumentException("Symbolic links are not allowed");
+			}
+		}
+		return resolved;
 	}
 
 	public File getUploadDirectory() {
@@ -250,15 +158,16 @@ public class LocalFileService implements FileService, InitializingBean, Resource
 	 * @return a sanitized version
 	 */
 	private String sanitize(String path) {
-		path = path.replace("\\", "/");
-		if (path.startsWith("files:")) {
-			path = path.substring("files:".length());
-			while (path.startsWith("/")) {
-				path = path.substring(1);
-			}
+		var normalized = path.replace('\\', '/');
+		if (normalized.startsWith("files:")) {
+			normalized = normalized.substring("files:".length()).replaceFirst("^/+", "");
 		}
-
-		return path;
+		if (normalized.isBlank() || normalized.startsWith("/") || normalized.contains(":")
+				|| Arrays.stream(normalized.split("/", -1)).anyMatch(
+						segment -> segment.isEmpty() || segment.equals(".") || segment.equals(".."))) {
+			throw new IllegalArgumentException("A file path must be relative to the upload directory");
+		}
+		return normalized;
 	}
 
 	private static class FileServiceResource extends FileSystemResource implements ContextResource {

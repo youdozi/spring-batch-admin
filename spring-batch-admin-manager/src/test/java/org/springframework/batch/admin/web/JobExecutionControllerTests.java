@@ -36,7 +36,7 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.batch.admin.domain.StepExecutionInfo;
 import org.springframework.batch.admin.service.JobService;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.launch.NoSuchJobInstanceException;
 import org.springframework.batch.test.MetaDataInstanceFactory;
 import org.springframework.ui.ExtendedModelMap;

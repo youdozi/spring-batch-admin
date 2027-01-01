@@ -20,7 +20,7 @@ import static org.junit.Assert.assertNotSame;
 
 import java.util.Map;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.junit.Test;
 import org.springframework.batch.admin.web.filter.ParameterUnpackerFilter;

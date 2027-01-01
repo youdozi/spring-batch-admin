@@ -8,6 +8,7 @@
 		<#if jobExecutionInfo.stoppable || jobExecutionInfo.abandonable>
 			<#assign execution_url><@spring.url relativeUrl="${servletPath}/jobs/executions/${jobExecutionInfo.id?c}"/></#assign>
 			<form id="stopForm" action="${execution_url}" method="post">
+			<#if _csrf??><input type="hidden" name="${_csrf.parameterName?html}" value="${_csrf.token?html}" /></#if>
 		
 				<#if stopRequest??>
 					<@spring.bind path="stopRequest" />
@@ -34,6 +35,7 @@
 		<#if jobExecutionInfo.restartable>
 			<#assign jobs_url><@spring.url relativeUrl="${servletPath}/jobs/${jobExecutionInfo.name}/${jobExecutionInfo.jobId?c}/executions"/></#assign>
 			<form id="restartForm" action="${jobs_url}" method="post">
+			<#if _csrf??><input type="hidden" name="${_csrf.parameterName?html}" value="${_csrf.token?html}" /></#if>
 
 				<ol>
 					<li>

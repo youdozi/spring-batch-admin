@@ -18,8 +18,8 @@ package org.springframework.batch.admin.sample.lead.support;
 import org.springframework.batch.admin.sample.lead.Client;
 import org.springframework.batch.admin.sample.lead.Lead;
 import org.springframework.batch.admin.sample.lead.Product;
-import org.springframework.batch.item.file.mapping.FieldSetMapper;
-import org.springframework.batch.item.file.transform.FieldSet;
+import org.springframework.batch.infrastructure.item.file.mapping.FieldSetMapper;
+import org.springframework.batch.infrastructure.item.file.transform.FieldSet;
 
 public class LeadFieldSetMapper implements FieldSetMapper<Lead> {
 

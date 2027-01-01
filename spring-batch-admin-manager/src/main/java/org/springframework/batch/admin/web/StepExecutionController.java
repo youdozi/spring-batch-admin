@@ -31,8 +31,8 @@ import org.springframework.batch.admin.domain.StepExecutionInfo;
 import org.springframework.batch.admin.domain.StepExecutionProgress;
 import org.springframework.batch.admin.service.JobService;
 import org.springframework.batch.admin.service.NoSuchStepExecutionException;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.launch.NoSuchJobExecutionException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -149,6 +149,15 @@ public class StepExecutionController {
 	}
 
 	private StepExecutionHistory computeHistory(String jobName, String stepName) {
+		try {
+			return readHistory(jobName, stepName);
+		}
+		catch (org.springframework.batch.core.step.NoSuchStepException ex) {
+			return new StepExecutionHistory(stepName);
+		}
+	}
+
+	private StepExecutionHistory readHistory(String jobName, String stepName) throws org.springframework.batch.core.step.NoSuchStepException {
 		int total = jobService.countStepExecutionsForStep(jobName, stepName);
 		StepExecutionHistory stepExecutionHistory = new StepExecutionHistory(stepName);
 		for (int i = 0; i < total; i += 1000) {

@@ -15,9 +15,11 @@
  */
 package org.springframework.batch.admin.domain;
 
+import static org.springframework.batch.admin.domain.BatchDates.toDate;
+
 import java.util.Date;
 
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 
 public class JobExecutionHistory {
 
@@ -42,8 +44,8 @@ public class JobExecutionHistory {
 			// ignore unfinished executions
 			return;
 		}
-		Date startTime = jobExecution.getStartTime();
-		Date endTime = jobExecution.getEndTime();
+		Date startTime = toDate(jobExecution.getStartTime());
+		Date endTime = toDate(jobExecution.getEndTime());
 		long time = endTime.getTime() - startTime.getTime();
 		duration.append(time);
 	}

@@ -18,6 +18,8 @@
  */
 package org.springframework.batch.admin.domain;
 
+import static org.springframework.batch.admin.domain.BatchDates.toDate;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Properties;
@@ -25,8 +27,8 @@ import java.util.TimeZone;
 
 import org.springframework.batch.admin.domain.support.JobParametersExtractor;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
 import org.springframework.batch.core.converter.DefaultJobParametersConverter;
 import org.springframework.batch.core.converter.JobParametersConverter;
 
@@ -73,7 +75,7 @@ public class JobExecutionInfo {
 		this.jobExecution = jobExecution;
 		this.timeZone = timeZone;
 		this.id = jobExecution.getId();
-		this.jobId = jobExecution.getJobId();
+		this.jobId = jobExecution.getJobInstance().getId();
 		this.stepExecutionCount = jobExecution.getStepExecutions().size();
 		this.jobParameters = converter.getProperties(jobExecution.getJobParameters());
 		this.jobParametersString = new JobParametersExtractor().fromJobParameters(jobExecution.getJobParameters());
@@ -84,7 +86,7 @@ public class JobExecutionInfo {
 			BatchStatus status = jobExecution.getStatus();
 			this.restartable = status.isGreaterThan(BatchStatus.STOPPING) && status.isLessThan(BatchStatus.ABANDONED);
 			this.abandonable = status.isGreaterThan(BatchStatus.STARTED) && status!=BatchStatus.ABANDONED;
-			this.stoppable  = status.isLessThan(BatchStatus.STOPPING);
+			this.stoppable  = status == BatchStatus.STARTING || status == BatchStatus.STARTED;
 		}
 		else {
 			this.jobName = "?";
@@ -96,10 +98,10 @@ public class JobExecutionInfo {
 		timeFormat.setTimeZone(timeZone);
 		dateFormat.setTimeZone(timeZone);
 		if (jobExecution.getStartTime() != null) {
-			this.startDate = dateFormat.format(jobExecution.getStartTime());
-			this.startTime = timeFormat.format(jobExecution.getStartTime());
-			Date endTime = jobExecution.getEndTime() != null ? jobExecution.getEndTime() : new Date();
-			this.duration = durationFormat.format(new Date(endTime.getTime() - jobExecution.getStartTime().getTime()));
+			this.startDate = dateFormat.format(toDate(jobExecution.getStartTime()));
+			this.startTime = timeFormat.format(toDate(jobExecution.getStartTime()));
+			Date endTime = jobExecution.getEndTime() != null ? toDate(jobExecution.getEndTime()) : new Date();
+			this.duration = durationFormat.format(new Date(endTime.getTime() - toDate(jobExecution.getStartTime()).getTime()));
 		}
 
 	}

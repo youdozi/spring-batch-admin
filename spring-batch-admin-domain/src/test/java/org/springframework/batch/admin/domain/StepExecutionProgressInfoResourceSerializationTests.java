@@ -23,9 +23,9 @@ import java.util.TimeZone;
 
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.test.util.JsonPathExpectationsHelper;
 
 /**
@@ -80,18 +80,18 @@ public class StepExecutionProgressInfoResourceSerializationTests extends Abstrac
 
 	@Override
 	public StepExecutionProgressInfoResource getSerializationValue() {
-		JobExecution jobExecution = new JobExecution(5l, new JobParametersBuilder().addString("foo", "bar").toJobParameters(), "config.xml");
-		StepExecution stepExecution = new StepExecution("step1", jobExecution, 1l);
+		JobExecution jobExecution = new JobExecution(5l, new org.springframework.batch.core.job.JobInstance(1L, "job1"), new JobParametersBuilder().addString("foo", "bar").toJobParameters());
+		StepExecution stepExecution = new StepExecution(1l, "step1", jobExecution);
 		stepExecution.setCommitCount(1);
-		stepExecution.setEndTime(new Date(1000));
+		stepExecution.setEndTime(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(1000), java.time.ZoneId.systemDefault()));
 		stepExecution.setExitStatus(new ExitStatus("FINISHED", "All Done"));
 		stepExecution.setFilterCount(2);
-		stepExecution.setLastUpdated(new Date(2000));
+		stepExecution.setLastUpdated(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(2000), java.time.ZoneId.systemDefault()));
 		stepExecution.setProcessSkipCount(3);
 		stepExecution.setReadCount(4);
 		stepExecution.setReadSkipCount(5);
 		stepExecution.setRollbackCount(6);
-		stepExecution.setStartTime(new Date(1));
+		stepExecution.setStartTime(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(1), java.time.ZoneId.systemDefault()));
 		stepExecution.setStatus(BatchStatus.COMPLETED);
 		stepExecution.setWriteCount(7);
 		stepExecution.setWriteSkipCount(8);

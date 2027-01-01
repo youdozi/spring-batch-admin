@@ -28,7 +28,7 @@ import org.junit.runner.RunWith;
 import org.springframework.batch.admin.domain.JobExecutionInfo;
 import org.springframework.batch.admin.web.JsonWrapper;
 import org.springframework.batch.admin.domain.StepExecutionInfo;
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.test.MetaDataInstanceFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;

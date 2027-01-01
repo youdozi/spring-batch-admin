@@ -18,19 +18,19 @@ package org.springframework.batch.admin.service;
 import java.util.Collection;
 import java.util.HashSet;
 
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.Step;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.configuration.JobLocator;
 import org.springframework.batch.core.configuration.ListableJobLocator;
 import org.springframework.batch.core.launch.NoSuchJobException;
 import org.springframework.batch.core.step.NoSuchStepException;
-import org.springframework.batch.core.step.StepLocator;
+import org.springframework.batch.core.step.ListableStepLocator;
 
 /**
  * @author Dave Syer
  * 
  */
-public class JobLocatorStepLocator implements StepLocator {
+public class JobLocatorStepLocator implements ListableStepLocator {
 
 	private ListableJobLocator jobLocator;
 
@@ -63,9 +63,9 @@ public class JobLocatorStepLocator implements StepLocator {
 	 * e.g. <code>job-name/step-name</code>. The separator defaults to a forward
 	 * slash.
 	 * 
-	 * @see StepLocator#getStep(String)
+	 * @see ListableStepLocator#getStep(String)
 	 */
-	public Step getStep(String path) throws NoSuchStepException {
+	public Step getStep(String path) {
 		String jobName = path.substring(0, path.indexOf("/"));
 		String stepName = path.substring(jobName.length() + 1);
 		Job job;
@@ -73,20 +73,20 @@ public class JobLocatorStepLocator implements StepLocator {
 			job = jobLocator.getJob(jobName);
 		}
 		catch (NoSuchJobException e) {
-			throw new NoSuchStepException("No step could be located because no job was found with name=" + jobName);
+			throw new IllegalArgumentException("No step could be located because no job was found with name=" + jobName);
 		}
 		String prefix = jobName+".";
-		if (job instanceof StepLocator) {
-			if (((StepLocator) job).getStepNames().contains(stepName)) {
-				return ((StepLocator) job).getStep(stepName);
+		if (job instanceof ListableStepLocator) {
+			if (((ListableStepLocator) job).getStepNames().contains(stepName)) {
+				return ((ListableStepLocator) job).getStep(stepName);
 			}
 			// TODO: remove this workaround for BATCH-1507
-			if (((StepLocator) job).getStepNames().contains(prefix + stepName)) {
-				return ((StepLocator) job).getStep(prefix + stepName);
+			if (((ListableStepLocator) job).getStepNames().contains(prefix + stepName)) {
+				return ((ListableStepLocator) job).getStep(prefix + stepName);
 			}
-			throw new NoSuchStepException("No step could be located: "+path);
+			throw new IllegalArgumentException("No step could be located: "+path);
 		}
-		throw new NoSuchStepException("No step could be located because the job was not a StepLocator.");
+		throw new IllegalArgumentException("No step could be located because the job was not a ListableStepLocator.");
 	}
 
 	/**
@@ -94,7 +94,7 @@ public class JobLocatorStepLocator implements StepLocator {
 	 * the form that would be appropriate for {@link #getStep(String)} (i.e.
 	 * with a separator).
 	 * 
-	 * @see StepLocator#getStepNames()
+	 * @see ListableStepLocator#getStepNames()
 	 */
 	public Collection<String> getStepNames() {
 		Collection<String> result = new HashSet<String>();
@@ -107,8 +107,8 @@ public class JobLocatorStepLocator implements StepLocator {
 				throw new IllegalStateException("Job not found although it was listed with name=" + jobName);
 			}
 			String prefix = jobName + ".";
-			if (job instanceof StepLocator) {
-				for (String stepName : ((StepLocator) job).getStepNames()) {
+			if (job instanceof ListableStepLocator) {
+				for (String stepName : ((ListableStepLocator) job).getStepNames()) {
 					if (stepName.startsWith(prefix)) {
 						stepName = stepName.substring(prefix.length());
 					}

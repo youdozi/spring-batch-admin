@@ -18,9 +18,12 @@ package org.springframework.batch.admin.jmx;
 import java.util.Collection;
 import java.util.Date;
 
+import static org.springframework.batch.admin.domain.BatchDates.toDate;
+
 import org.springframework.batch.admin.domain.StepExecutionHistory;
 import org.springframework.batch.admin.service.JobService;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
+import org.springframework.batch.core.step.NoSuchStepException;
 import org.springframework.jmx.export.annotation.ManagedResource;
 
 @ManagedResource
@@ -39,7 +42,12 @@ public class SimpleStepExecutionMetrics implements StepExecutionMetrics {
 	}
 
 	public int getExecutionCount() {
-		return jobService.countStepExecutionsForStep(jobName, stepName);
+		try {
+			return jobService.countStepExecutionsForStep(jobName, stepName);
+		}
+		catch (NoSuchStepException ex) {
+			return 0;
+		}
 	}
 
 	public int getFailureCount() {
@@ -48,7 +56,7 @@ public class SimpleStepExecutionMetrics implements StepExecutionMetrics {
 		int pageSize = 100;
 		Collection<StepExecution> stepExecutions;
 		do {
-			stepExecutions = jobService.listStepExecutionsForStep(jobName, stepName, start, pageSize);
+			stepExecutions = findExecutions(stepName, start, pageSize);
 			start += pageSize;
 			for (StepExecution stepExecution : stepExecutions) {
 				if (stepExecution.getStatus().isUnsuccessful()) {
@@ -64,9 +72,9 @@ public class SimpleStepExecutionMetrics implements StepExecutionMetrics {
 		if (stepExecution==null) {
 			return 0;
 		}
-		Date endTime = stepExecution.getEndTime();
+		Date endTime = toDate(stepExecution.getEndTime());
 		return (endTime != null ? endTime.getTime() : System.currentTimeMillis())
-				- stepExecution.getStartTime().getTime();
+				- toDate(stepExecution.getStartTime()).getTime();
 	}
 
 	public double getMeanDuration() {
@@ -81,32 +89,32 @@ public class SimpleStepExecutionMetrics implements StepExecutionMetrics {
 
 	public int getLatestReadCount() {
 		StepExecution stepExecution = getLatestStepExecution(stepName);
-		return stepExecution == null ? 0 : stepExecution.getReadCount();
+		return stepExecution == null ? 0 : Math.toIntExact(stepExecution.getReadCount());
 	}
 
 	public int getLatestWriteCount() {
 		StepExecution stepExecution = getLatestStepExecution(stepName);
-		return stepExecution == null ? 0 : stepExecution.getWriteCount();
+		return stepExecution == null ? 0 : Math.toIntExact(stepExecution.getWriteCount());
 	}
 
 	public int getLatestFilterCount() {
 		StepExecution stepExecution = getLatestStepExecution(stepName);
-		return stepExecution == null ? 0 : stepExecution.getFilterCount();
+		return stepExecution == null ? 0 : Math.toIntExact(stepExecution.getFilterCount());
 	}
 
 	public int getLatestSkipCount() {
 		StepExecution stepExecution = getLatestStepExecution(stepName);
-		return stepExecution == null ? 0 : stepExecution.getSkipCount();
+		return stepExecution == null ? 0 : Math.toIntExact(stepExecution.getSkipCount());
 	}
 
 	public int getLatestCommitCount() {
 		StepExecution stepExecution = getLatestStepExecution(stepName);
-		return stepExecution == null ? 0 : stepExecution.getCommitCount();
+		return stepExecution == null ? 0 : Math.toIntExact(stepExecution.getCommitCount());
 	}
 
 	public int getLatestRollbackCount() {
 		StepExecution stepExecution = getLatestStepExecution(stepName);
-		return stepExecution == null ? 0 : stepExecution.getRollbackCount();
+		return stepExecution == null ? 0 : Math.toIntExact(stepExecution.getRollbackCount());
 	}
 
 	public long getLatestExecutionId() {
@@ -137,14 +145,14 @@ public class SimpleStepExecutionMetrics implements StepExecutionMetrics {
 	private StepExecution getLatestStepExecution(String stepName) {
 		// On the cautious side: grab the last 4 executions by ID and look for
 		// the one that was last started...
-		Collection<StepExecution> stepExecutions = jobService.listStepExecutionsForStep(jobName, stepName, 0, 4);
+		Collection<StepExecution> stepExecutions = findExecutions(stepName, 0, 4);
 		if (stepExecutions.isEmpty()) {
 			return null;
 		}
 		long lastUpdated = 0L;
 		StepExecution result = null;
 		for (StepExecution stepExecution : stepExecutions) {
-			long updated = stepExecution.getStartTime().getTime();
+			long updated = toDate(stepExecution.getStartTime()).getTime();
 			if (updated > lastUpdated) {
 				result = stepExecution;
 				lastUpdated = updated;
@@ -155,10 +163,18 @@ public class SimpleStepExecutionMetrics implements StepExecutionMetrics {
 
 	private StepExecutionHistory computeHistory(String stepName, int total) {
 		StepExecutionHistory stepExecutionHistory = new StepExecutionHistory(stepName);
-		for (StepExecution stepExecution : jobService.listStepExecutionsForStep(jobName, stepName, 0, total)) {
+		for (StepExecution stepExecution : findExecutions(stepName, 0, total)) {
 			stepExecutionHistory.append(stepExecution);
 		}
 		return stepExecutionHistory;
 	}
 
+	private Collection<StepExecution> findExecutions(String step, int start, int count) {
+		try {
+			return jobService.listStepExecutionsForStep(jobName, step, start, count);
+		}
+		catch (NoSuchStepException ex) {
+			return java.util.List.of();
+		}
+	}
 }

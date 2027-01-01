@@ -20,8 +20,8 @@ import java.util.Collection;
 import java.util.TimeZone;
 
 import org.springframework.batch.admin.domain.JobExecutionInfo;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
 
 public class JobInstanceInfo {
 

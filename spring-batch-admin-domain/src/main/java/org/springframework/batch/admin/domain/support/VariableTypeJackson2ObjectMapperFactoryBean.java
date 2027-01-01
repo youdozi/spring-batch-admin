@@ -15,25 +15,11 @@
  */
 package org.springframework.batch.admin.domain.support;
 
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import org.springframework.http.converter.json.Jackson2ObjectMapperFactoryBean;
 
 /**
- * Extension of the {@link org.springframework.http.converter.json.Jackson2ObjectMapperFactoryBean} to
- * configure the resulting {@link com.fasterxml.jackson.databind.ObjectMapper} to provide the types in
- * the output.  This is needed for use cases involving Spring Batch's
- * {@link org.springframework.batch.item.ExecutionContext} which can contain a mixture of value types.
- *
- * @author Michael Minella
- * @since 2.0
+ * Retained for applications that referenced this factory by class name.
  */
 public class VariableTypeJackson2ObjectMapperFactoryBean extends Jackson2ObjectMapperFactoryBean {
-	@Override
-	public ObjectMapper getObject() {
-		ObjectMapper objectMapper = super.getObject();
-		objectMapper.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL, JsonTypeInfo.As.PROPERTY);
-		return objectMapper;
-	}
+
 }

@@ -15,22 +15,16 @@
  */
 package org.springframework.batch.admin.sample;
 
-import java.util.HashMap;
-import java.util.Map;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.job.parameters.JobParametersIncrementer;
 
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersIncrementer;
+public class TrivialJobParametersIncrementer implements JobParametersIncrementer {
 
-public class TrivialJobParametersIncrementer implements
-		JobParametersIncrementer {
-
+	@Override
 	public JobParameters getNext(JobParameters parameters) {
-		Map<String, JobParameter> map = new HashMap<String, JobParameter>(
-				parameters.getParameters());
-		map.put("run.count", new JobParameter(parameters
-				.getLong("run.count", -1)+1));
-		return new JobParameters(map);
+		long count = parameters.getLong("run.count", -1L);
+		return new JobParametersBuilder(parameters).addLong("run.count", count + 1).toJobParameters();
 	}
 
 }

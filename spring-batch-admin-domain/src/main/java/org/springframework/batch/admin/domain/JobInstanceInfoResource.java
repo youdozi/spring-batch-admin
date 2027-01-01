@@ -18,10 +18,10 @@ package org.springframework.batch.admin.domain;
 
 import java.util.List;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
-import org.springframework.batch.core.JobInstance;
-import org.springframework.hateoas.ResourceSupport;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.hateoas.RepresentationModel;
 
 
 /**
@@ -31,7 +31,7 @@ import org.springframework.hateoas.ResourceSupport;
  * @since 2.0
  */
 @XmlRootElement
-public class JobInstanceInfoResource extends ResourceSupport {
+public class JobInstanceInfoResource extends RepresentationModel<JobInstanceInfoResource> {
 
 	private String jobName;
 

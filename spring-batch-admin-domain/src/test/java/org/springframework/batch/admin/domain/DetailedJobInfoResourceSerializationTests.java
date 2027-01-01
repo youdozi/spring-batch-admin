@@ -24,10 +24,10 @@ import java.util.TimeZone;
 
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.test.util.JsonPathExpectationsHelper;
 
 /**
@@ -56,7 +56,7 @@ public class DetailedJobInfoResourceSerializationTests extends AbstractSerializa
 	@Override
 	public void assertObject(DetailedJobInfoResource detailedJobInfoResource) throws Exception {
 		assertEquals("bar", detailedJobInfoResource.getJobParameters().getString("foo"));
-		assertEquals(true, detailedJobInfoResource.getJobParameters().getParameters().get("foo").isIdentifying());
+		assertEquals(true, detailedJobInfoResource.getJobParameters().getParameter("foo").identifying());
 		assertEquals("1970-01-01T00:00:01.000Z", detailedJobInfoResource.getStartTime());
 		assertEquals("job1", detailedJobInfoResource.getName());
 		assertEquals(new ExitStatus("COMPLETE", "Exit Description"), detailedJobInfoResource.getExitStatus());
@@ -64,21 +64,21 @@ public class DetailedJobInfoResourceSerializationTests extends AbstractSerializa
 		assertEquals(1, detailedJobInfoResource.getStepExecutionCount());
 		assertEquals(1, detailedJobInfoResource.getExecutionCount());
 		assertEquals(1l, (long) detailedJobInfoResource.getJobInstanceId());
-		assertEquals(0, detailedJobInfoResource.getLinks().size());
+		assertEquals(0, detailedJobInfoResource.getLinks().toList().size());
 	}
 
 	@Override
 	public DetailedJobInfoResource getSerializationValue() {
 		JobInstance jobInstance = new JobInstance(1l, "job1");
-		JobExecution jobExecution = new JobExecution(jobInstance, 2l, new JobParametersBuilder().addString("foo", "bar").toJobParameters(), "configName.xml");
+		JobExecution jobExecution = new JobExecution(2l, jobInstance, new JobParametersBuilder().addString("foo", "bar").toJobParameters());
 		jobExecution.setExitStatus(new ExitStatus("COMPLETE", "Exit Description"));
-		jobExecution.setCreateTime(new Date(0));
-		jobExecution.setStartTime(new Date(1000));
-		jobExecution.setEndTime(new Date(2000));
-		jobExecution.setLastUpdated(new Date(3000));
+		jobExecution.setCreateTime(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(0), java.time.ZoneId.systemDefault()));
+		jobExecution.setStartTime(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(1000), java.time.ZoneId.systemDefault()));
+		jobExecution.setEndTime(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(2000), java.time.ZoneId.systemDefault()));
+		jobExecution.setLastUpdated(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(3000), java.time.ZoneId.systemDefault()));
 		jobExecution.setStatus(BatchStatus.COMPLETED);
-		StepExecution stepExecution = new StepExecution("step1", jobExecution, 3l);
-		stepExecution.setLastUpdated(new Date(4000));
+		StepExecution stepExecution = new StepExecution(3l, "step1", jobExecution);
+		stepExecution.setLastUpdated(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(4000), java.time.ZoneId.systemDefault()));
 		jobExecution.addStepExecutions(Arrays.asList(stepExecution));
 		JobExecutionInfoResource jobExecutionInfoResource = new JobExecutionInfoResource(jobExecution, TimeZone.getTimeZone("CDT"));
 

@@ -20,8 +20,8 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.BeanFactory;
@@ -31,8 +31,7 @@ import org.springframework.validation.BindException;
 import org.springframework.validation.Errors;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
-import org.springframework.web.util.WebUtils;
+import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
  * Interceptor that looks for an extension on the request path and adds it to the view name if it matches a list
@@ -42,7 +41,7 @@ import org.springframework.web.util.WebUtils;
  * @author Dave Syer
  * 
  */
-public class ContentTypeInterceptor extends HandlerInterceptorAdapter implements BeanFactoryAware {
+public class ContentTypeInterceptor implements HandlerInterceptor, BeanFactoryAware {
 
 	private Collection<String> extensions = new HashSet<String>();
 
@@ -83,7 +82,7 @@ public class ContentTypeInterceptor extends HandlerInterceptorAdapter implements
 	 * Compare the extension of the request path (if there is one) with the set provided, and if it matches then add the
 	 * same extension to the view name, if it is not already present.
 	 * 
-	 * @see HandlerInterceptorAdapter#postHandle(HttpServletRequest, HttpServletResponse, Object, ModelAndView)
+	 * @see HandlerInterceptor#postHandle(HttpServletRequest, HttpServletResponse, Object, ModelAndView)
 	 */
 	@Override
 	public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
@@ -94,7 +93,7 @@ public class ContentTypeInterceptor extends HandlerInterceptorAdapter implements
 		}
 
 		String pathInfo = request.getPathInfo();
-		String path = pathInfo==null ? "" : WebUtils.extractFullFilenameFromUrlPath(pathInfo);
+		String path = pathInfo==null ? "" : pathInfo.substring(pathInfo.lastIndexOf('/') + 1);
 		if (!path.contains(".")) {
 			return;
 		}
@@ -108,7 +107,7 @@ public class ContentTypeInterceptor extends HandlerInterceptorAdapter implements
 
 				String viewName = modelAndView.getViewName();
 				if (viewName.contains(".")) {
-					viewName = viewName.substring(0, path.lastIndexOf("."));
+					viewName = viewName.substring(0, viewName.lastIndexOf("."));
 				}
 
 				String newViewName = viewName + "." + extension;

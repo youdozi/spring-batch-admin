@@ -26,7 +26,7 @@ import java.util.TimeZone;
 import org.junit.Test;
 
 import org.springframework.batch.admin.domain.StepExecutionInfo;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.test.MetaDataInstanceFactory;
 
 /**

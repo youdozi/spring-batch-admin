@@ -24,8 +24,8 @@ import org.springframework.batch.admin.domain.JobExecutionInfoResource;
 import org.springframework.batch.admin.domain.StepExecutionInfo;
 import org.springframework.batch.admin.domain.StepExecutionInfoResource;
 import org.springframework.batch.admin.web.BatchJobExecutionsController;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.hateoas.mvc.ResourceAssemblerSupport;
+import org.springframework.batch.core.step.StepExecution;
+import org.springframework.hateoas.server.mvc.RepresentationModelAssemblerSupport;
 
 
 /**
@@ -34,7 +34,7 @@ import org.springframework.hateoas.mvc.ResourceAssemblerSupport;
  * @author Ilayaperumal Gopinathan
  */
 public class JobExecutionInfoResourceAssembler extends
-		ResourceAssemblerSupport<JobExecutionInfo, JobExecutionInfoResource> {
+		RepresentationModelAssemblerSupport<JobExecutionInfo, JobExecutionInfoResource> {
 
 	private StepExecutionInfoResourceAssembler stepExecutionInfoResourceAssembler =
 			new StepExecutionInfoResourceAssembler();
@@ -44,19 +44,19 @@ public class JobExecutionInfoResourceAssembler extends
 	}
 
 	@Override
-	public JobExecutionInfoResource toResource(JobExecutionInfo entity) {
-		return createResourceWithId(entity.getJobExecution().getId(), entity);
+	public JobExecutionInfoResource toModel(JobExecutionInfo entity) {
+		return createModelWithId(entity.getJobExecution().getId(), entity);
 	}
 
 	@Override
-	protected JobExecutionInfoResource instantiateResource(JobExecutionInfo entity) {
+	protected JobExecutionInfoResource instantiateModel(JobExecutionInfo entity) {
 		Collection<StepExecutionInfoResource> stepExecutionInfoResources =
 				new ArrayList<StepExecutionInfoResource>(entity.getStepExecutionCount());
 
 		if(entity.getStepExecutionCount() > 0) {
 			for (StepExecution stepExecution : entity.getJobExecution().getStepExecutions()) {
 				stepExecutionInfoResources.add(
-						stepExecutionInfoResourceAssembler.toResource(new StepExecutionInfo(stepExecution, entity.getTimeZone())));
+						stepExecutionInfoResourceAssembler.toModel(new StepExecutionInfo(stepExecution, entity.getTimeZone())));
 			}
 		}
 

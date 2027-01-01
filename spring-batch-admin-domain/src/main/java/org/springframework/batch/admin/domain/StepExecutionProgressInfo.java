@@ -16,10 +16,12 @@
 
 package org.springframework.batch.admin.domain;
 
+import static org.springframework.batch.admin.domain.BatchDates.toDate;
+
 import java.util.Date;
 import java.util.TimeZone;
 
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.util.StringUtils;
@@ -94,8 +96,8 @@ public class StepExecutionProgressInfo {
 			StepExecutionHistory stepExecutionHistory) {
 		this.stepExecution = stepExecution;
 		this.stepExecutionHistory = stepExecutionHistory;
-		Date startTime = stepExecution.getStartTime();
-		Date endTime = stepExecution.getEndTime();
+		Date startTime = toDate(stepExecution.getStartTime());
+		Date endTime = toDate(stepExecution.getEndTime());
 		if (endTime == null) {
 			endTime = new Date();
 		}

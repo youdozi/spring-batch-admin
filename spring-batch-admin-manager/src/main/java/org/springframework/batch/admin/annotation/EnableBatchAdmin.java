@@ -6,7 +6,8 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-import org.springframework.context.annotation.ImportResource;
+import org.springframework.batch.admin.configuration.BatchAdminConfiguration;
+import org.springframework.context.annotation.Import;
 
 /**
  * This annotation is responsible for bootstrapping Spring Batch Admin
@@ -18,8 +19,6 @@ import org.springframework.context.annotation.ImportResource;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
-@ImportResource({"classpath*:/META-INF/spring/batch/bootstrap/**/*.xml",
-		"classpath*:/META-INF/spring/batch/override/**/*.xml",
-		"classpath*:/org/springframework/batch/admin/web/resources/servlet-config.xml"})
+@Import(BatchAdminConfiguration.class)
 public @interface EnableBatchAdmin {
 }

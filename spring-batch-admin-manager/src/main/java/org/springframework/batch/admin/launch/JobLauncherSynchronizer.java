@@ -15,7 +15,6 @@
  */
 package org.springframework.batch.admin.launch;
 
-import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -26,11 +25,11 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.explore.JobExplorer;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.repository.explore.JobExplorer;
 import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.jmx.export.annotation.ManagedAttribute;
@@ -142,7 +141,7 @@ public class JobLauncherSynchronizer implements InitializingBean {
 		}
 		Set<JobExecution> running = jobExplorer.findRunningJobExecutions(jobName);
 		if (running.size() > 1) {
-			jobExecution.setEndTime(new Date());
+			jobExecution.setEndTime(java.time.LocalDateTime.now());
 			jobExecution.upgradeStatus(BatchStatus.ABANDONED);
 			jobExecution.setExitStatus(jobExecution.getExitStatus().and(ExitStatus.NOOP).addExitDescription(
 					"Not executed because another execution was detected for the same Job."));

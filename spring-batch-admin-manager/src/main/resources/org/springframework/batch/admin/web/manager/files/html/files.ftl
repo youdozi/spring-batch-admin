@@ -18,6 +18,7 @@
 	</p>
 	<#assign url><@spring.url relativeUrl="${servletPath}/files"/></#assign>
 	<form id="registerFileForm" action="${url}" method="POST" enctype="multipart/form-data" encoding="multipart/form-data">
+	<#if _csrf??><input type="hidden" name="${_csrf.parameterName?html}" value="${_csrf.token?html}" /></#if>
 
 		<ol>
 			<li><label for="filePath">Server Path</label><input id="path" type="text" name="path" /><li/>
@@ -77,6 +78,8 @@
 		</#if>
 		
 		<form action="${files_url}" method="POST">
+
+		<#if _csrf??><input type="hidden" name="${_csrf.parameterName?html}" value="${_csrf.token?html}" /></#if>
 			<#if stoppedCount??>
 				<p>Deleted ${deletedCount} files.</p>
 			</#if>

@@ -16,9 +16,9 @@
 
 package org.springframework.batch.admin.domain;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
-import org.springframework.hateoas.ResourceSupport;
+import org.springframework.hateoas.RepresentationModel;
 
 
 /**
@@ -28,7 +28,7 @@ import org.springframework.hateoas.ResourceSupport;
  * @since 2.0
  */
 @XmlRootElement
-public class JobInfoResource extends ResourceSupport {
+public class JobInfoResource extends RepresentationModel<JobInfoResource> {
 
 	private String name;
 

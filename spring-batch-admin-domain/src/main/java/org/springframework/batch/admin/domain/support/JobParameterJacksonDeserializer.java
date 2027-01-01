@@ -28,10 +28,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import org.springframework.batch.core.JobParameter;
+import org.springframework.batch.core.job.parameters.JobParameter;
 
 /**
- * Jackson Deserializer for {@link org.springframework.batch.core.JobParameter} de-serialization.
+ * Jackson Deserializer for {@link org.springframework.batch.core.job.parameters.JobParameter} de-serialization.
  *
  * @author Gunnar Hillert
  * @since 1.0
@@ -47,6 +47,7 @@ public class JobParameterJacksonDeserializer extends JsonDeserializer<JobParamet
 		ObjectCodec oc = jsonParser.getCodec();
 		JsonNode node = oc.readTree(jsonParser);
 
+		final String name = node.path("name").asText(jsonParser.currentName());
 		final String value = node.get("value").asText();
 		final boolean identifying = node.get("identifying").asBoolean();
 		final String type = node.get("type").asText();
@@ -56,29 +57,29 @@ public class JobParameterJacksonDeserializer extends JsonDeserializer<JobParamet
 		if (!type.isEmpty() && !type.equalsIgnoreCase("STRING"))  {
 			if ("DATE".equalsIgnoreCase(type)) {
 				try {
-					jobParameter = new JobParameter(formatter.parse(value), identifying);
+					jobParameter = new JobParameter<>(name, formatter.parse(value), java.util.Date.class, identifying);
 				}
 				catch (ParseException e) {
 					throw new IOException(e);
 				}
 			}
 			else if ("DOUBLE".equalsIgnoreCase(type)) {
-				jobParameter = new JobParameter(Double.valueOf(value), identifying);
+				jobParameter = new JobParameter<>(name, Double.valueOf(value), Double.class, identifying);
 			}
 			else if ("LONG".equalsIgnoreCase(type)) {
-				jobParameter = new JobParameter(Long.valueOf(value), identifying);
+				jobParameter = new JobParameter<>(name, Long.valueOf(value), Long.class, identifying);
 			}
 			else {
 				throw new IllegalStateException("Unsupported JobParameter type: " + type);
 			}
 		}
 		else {
-			jobParameter = new JobParameter(value, identifying);
+			jobParameter = new JobParameter<>(name, value, String.class, identifying);
 		}
 
 		if (logger.isDebugEnabled()) {
 			logger.debug(String.format("jobParameter - value: %s (type: %s, isIdentifying: %s)",
-					jobParameter.getValue(), jobParameter.getType().name(), jobParameter.isIdentifying()));
+					jobParameter.value(), jobParameter.type().getName(), jobParameter.identifying()));
 		}
 
 		return jobParameter;

@@ -3,6 +3,7 @@
 	<p/>
 	<#assign launch_url><@spring.url relativeUrl="${servletPath}/jobs/${jobInfo.name}"/></#assign>
 	<form id="launchForm" action="${launch_url}" method="POST">
+	<#if _csrf??><input type="hidden" name="${_csrf.parameterName?html}" value="${_csrf.token?html}" /></#if>
 
 		<#if launchRequest??>
 			<@spring.bind path="launchRequest" />

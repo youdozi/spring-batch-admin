@@ -15,11 +15,11 @@
  */
 package org.springframework.batch.admin.sample;
 
-import java.util.List;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.Chunk;
 
 /**
  * Dummy {@link ItemWriter} which only logs data it receives.
@@ -34,9 +34,9 @@ public class ExampleItemWriter implements ItemWriter<Object> {
 	}
 
 	/**
-	 * @see ItemWriter#write(List)
+	 * @see ItemWriter#write(Chunk)
 	 */
-	public void write(List<? extends Object> data) throws Exception {
+	public void write(Chunk<?> data) throws Exception {
 		log.info(data);
 		if (fail ) {
 			throw new RuntimeException("Planned failure");

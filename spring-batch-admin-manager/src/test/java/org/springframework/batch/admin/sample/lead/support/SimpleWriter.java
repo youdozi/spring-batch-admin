@@ -18,7 +18,7 @@ package org.springframework.batch.admin.sample.lead.support;
 import java.util.List;
 
 import org.springframework.batch.admin.sample.lead.Lead;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 
 /**
  * A writer for a list of leads.

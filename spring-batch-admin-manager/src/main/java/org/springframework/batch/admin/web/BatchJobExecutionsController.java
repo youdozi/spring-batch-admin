@@ -25,25 +25,26 @@ import org.springframework.batch.admin.domain.JobExecutionInfoResource;
 import org.springframework.batch.admin.domain.NoSuchBatchJobException;
 import org.springframework.batch.admin.domain.support.JobParametersExtractor;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersInvalidException;
-import org.springframework.batch.core.configuration.ListableJobLocator;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
+import org.springframework.batch.core.configuration.JobRegistry;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.batch.core.launch.JobExecutionNotRunningException;
 import org.springframework.batch.core.launch.NoSuchJobException;
 import org.springframework.batch.core.launch.NoSuchJobExecutionException;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
-import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
-import org.springframework.hateoas.ExposesResourceFor;
-import org.springframework.hateoas.PagedResources;
-import org.springframework.hateoas.PagedResources.PageMetadata;
+import org.springframework.hateoas.server.ExposesResourceFor;
+import org.springframework.hateoas.PagedModel;
+import org.springframework.hateoas.PagedModel.PageMetadata;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -58,13 +59,14 @@ import org.springframework.web.bind.annotation.ResponseStatus;
  * @author Gunnar Hillert
  * @since 2.0
  */
-@Controller
+@RestController
 @RequestMapping("/batch/executions")
 @ExposesResourceFor(JobExecutionInfoResource.class)
 public class BatchJobExecutionsController extends AbstractBatchJobsController {
 
 	@Autowired
-	private ListableJobLocator jobLocator;
+	@Qualifier("batchAdminJobRegistry")
+	private JobRegistry jobLocator;
 
 	/**
 	 * List all job executions in a given range. If no pagination is provided,
@@ -76,19 +78,19 @@ public class BatchJobExecutionsController extends AbstractBatchJobsController {
 	 */
 	@RequestMapping(value = { "" }, method = RequestMethod.GET)
 	@ResponseStatus(HttpStatus.OK)
-	public PagedResources<JobExecutionInfoResource> list(Pageable pageable) throws NoSuchJobException {
+	public PagedModel<JobExecutionInfoResource> list(Pageable pageable) throws NoSuchJobException {
 
 		Collection<JobExecutionInfoResource> resources = new ArrayList<JobExecutionInfoResource>();
 
-		for (JobExecution jobExecution : jobService.listJobExecutions(pageable.getOffset(), pageable.getPageSize())) {
+		for (JobExecution jobExecution : jobService.listJobExecutions(Math.toIntExact(pageable.getOffset()), pageable.getPageSize())) {
 			Job job = jobLocator.getJob(jobExecution.getJobInstance().getJobName());
 
 			final JobExecutionInfoResource jobExecutionInfoResource = getJobExecutionInfoResource(jobExecution,
-					job.isRestartable());
+					job != null && job.isRestartable());
 			resources.add(jobExecutionInfoResource);
 		}
 
-		return new PagedResources<JobExecutionInfoResource>(resources,
+		return PagedModel.of(resources,
 				new PageMetadata(pageable.getPageSize(), pageable.getPageNumber(),
 						jobService.countJobExecutions()));
 	}
@@ -102,16 +104,16 @@ public class BatchJobExecutionsController extends AbstractBatchJobsController {
 	 */
 	@RequestMapping(value = "", method = RequestMethod.GET, params = "jobname")
 	@ResponseStatus(HttpStatus.OK)
-	public PagedResources<JobExecutionInfoResource> executionsForJob(@RequestParam("jobname") String jobName,
+	public PagedModel<JobExecutionInfoResource> executionsForJob(@RequestParam("jobname") String jobName,
 			Pageable pageable) {
 
 		Collection<JobExecutionInfoResource> result = new ArrayList<JobExecutionInfoResource>();
 		try {
-			for (JobExecution jobExecution : jobService.listJobExecutionsForJob(jobName, pageable.getOffset(), pageable.getPageSize())) {
-				result.add(jobExecutionInfoResourceAssembler.toResource(new JobExecutionInfo(jobExecution, timeZone)));
+			for (JobExecution jobExecution : jobService.listJobExecutionsForJob(jobName, Math.toIntExact(pageable.getOffset()), pageable.getPageSize())) {
+				result.add(jobExecutionInfoResourceAssembler.toModel(new JobExecutionInfo(jobExecution, timeZone)));
 			}
 
-			return new PagedResources<JobExecutionInfoResource>(result,
+			return PagedModel.of(result,
 					new PageMetadata(pageable.getPageSize(), pageable.getPageNumber(),
 							jobService.countJobExecutionsForJob(jobName)));
 		}
@@ -134,7 +136,7 @@ public class BatchJobExecutionsController extends AbstractBatchJobsController {
 		Collection<JobExecutionInfoResource> result = new ArrayList<JobExecutionInfoResource>();
 		try {
 			for (JobExecution jobExecution : jobService.getJobExecutionsForJobInstance(jobName, jobInstanceId)) {
-				result.add(jobExecutionInfoResourceAssembler.toResource(new JobExecutionInfo(jobExecution, timeZone)));
+				result.add(jobExecutionInfoResourceAssembler.toModel(new JobExecutionInfo(jobExecution, timeZone)));
 			}
 
 			return result;
@@ -152,7 +154,7 @@ public class BatchJobExecutionsController extends AbstractBatchJobsController {
 	 */
 	@RequestMapping(value = "", method = RequestMethod.POST, params = "jobname")
 	@ResponseStatus(HttpStatus.CREATED)
-	public void launchJob(@RequestParam("jobname") String name, @RequestParam(value = "jobParameters", required = false) String jobParameters) throws JobParametersInvalidException, JobExecutionAlreadyRunningException, JobRestartException, JobInstanceAlreadyCompleteException, NoSuchJobException {
+	public void launchJob(@RequestParam("jobname") String name, @RequestParam(value = "jobParameters", required = false) String jobParameters) throws InvalidJobParametersException, JobExecutionAlreadyRunningException, JobRestartException, JobInstanceAlreadyCompleteException, NoSuchJobException {
 		JobParameters params = new JobParameters();
 		if(jobParameters != null) {
 			JobParametersExtractor extractor = new JobParametersExtractor();
@@ -204,23 +206,15 @@ public class BatchJobExecutionsController extends AbstractBatchJobsController {
 			throw new NoSuchJobExecutionException(String.format("Could not find jobExecution with id %s", String.valueOf(executionId)));
 		}
 
-		final Job job;
-		String jobName = jobExecution.getJobInstance().getJobName();
+		Job job = jobLocator.getJob(jobExecution.getJobInstance().getJobName());
+		return getJobExecutionInfoResource(jobExecution, job != null && job.isRestartable());
 
-		try {
-			job = jobLocator.getJob(jobName);
-		}
-		catch (NoSuchJobException e1) {
-			throw new NoSuchBatchJobException("The job '" + jobName + "' does not exist.");
-		}
-
-		return getJobExecutionInfoResource(jobExecution, job.isRestartable());
 	}
 
 	private JobExecutionInfoResource getJobExecutionInfoResource(JobExecution jobExecution,
 			boolean restartable) {
 
-		final JobExecutionInfoResource jobExecutionInfoResource = jobExecutionInfoResourceAssembler.toResource(new JobExecutionInfo(
+		final JobExecutionInfoResource jobExecutionInfoResource = jobExecutionInfoResourceAssembler.toModel(new JobExecutionInfo(
 				jobExecution,
 				timeZone));
 		if (restartable) {
@@ -265,7 +259,7 @@ public class BatchJobExecutionsController extends AbstractBatchJobsController {
 	 */
 	@RequestMapping(value = { "/{executionId}" }, method = RequestMethod.PUT, params = "restart=true")
 	@ResponseStatus(HttpStatus.OK)
-	public void restartJobExecution(@PathVariable("executionId") long jobExecutionId) throws NoSuchJobExecutionException, JobExecutionAlreadyRunningException, JobParametersInvalidException, JobInstanceAlreadyCompleteException, JobRestartException, NoSuchJobException {
+	public void restartJobExecution(@PathVariable("executionId") long jobExecutionId) throws NoSuchJobExecutionException, JobExecutionAlreadyRunningException, InvalidJobParametersException, JobInstanceAlreadyCompleteException, JobRestartException, NoSuchJobException {
 
 		final JobExecution jobExecution;
 		try {
@@ -280,39 +274,10 @@ public class BatchJobExecutionsController extends AbstractBatchJobsController {
 					"Job Execution for this job is already running: " + jobExecution.getJobInstance());
 		}
 
-		final JobInstance lastInstance = jobExecution.getJobInstance();
-		final JobParameters jobParameters = jobExecution.getJobParameters();
-
-		final Job job;
-		try {
-			job = jobLocator.getJob(lastInstance.getJobName());
+		if (jobExecution.getStatus() == BatchStatus.COMPLETED || jobExecution.getStatus() == BatchStatus.ABANDONED) {
+			throw new JobInstanceAlreadyCompleteException("Job execution " + jobExecutionId + " cannot be restarted");
 		}
-		catch (NoSuchJobException e1) {
-			throw new NoSuchBatchJobException("The job '" + lastInstance.getJobName()
-					+ "' does not exist.");
-		}
-		try {
-			job.getJobParametersValidator().validate(jobParameters);
-		}
-		catch (JobParametersInvalidException e) {
-			throw new JobParametersInvalidException(
-					"The Job Parameters for Job Execution " + jobExecution.getId()
-					+ " are invalid.");
-		}
-
-		final BatchStatus status = jobExecution.getStatus();
-
-		if (status == BatchStatus.COMPLETED || status == BatchStatus.ABANDONED) {
-			throw new JobInstanceAlreadyCompleteException(
-					"Job Execution " + jobExecution.getId() + " is already complete.");
-		}
-
-		if (!job.isRestartable()) {
-			throw new JobRestartException(
-					"The job '" + lastInstance.getJobName() + "' is not restartable.");
-		}
-
-		jobService.launch(lastInstance.getJobName(), jobParameters);
+		jobService.restart(jobExecutionId);
 	}
 
 	/**

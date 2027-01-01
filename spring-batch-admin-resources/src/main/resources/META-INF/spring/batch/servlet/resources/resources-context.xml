@@ -9,42 +9,6 @@
 
 	<context:annotation-config />
 
-	<mvc:resources location="/,classpath:/META-INF/" mapping="resources/**" />
-
-	<mvc:annotation-driven>
-		<mvc:message-converters register-defaults="true">
-			<ref bean="jackson2Converter"/>
-		</mvc:message-converters>
-		<mvc:argument-resolvers>
-			<ref bean="sortResolver"/>
-			<ref bean="pageableResolver" />
-			<ref bean="pagedResourcesAssemblerArgumentResolver" />
-		</mvc:argument-resolvers>
-	</mvc:annotation-driven>
-
-	<bean id="jackson2Converter" class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter">
-		<property name="objectMapper" ref="jacksonMapper"/>
-	</bean>
-
-	<bean id="jacksonMapper" class="org.springframework.batch.admin.domain.support.VariableTypeJackson2ObjectMapperFactoryBean">
-		<property name="featuresToDisable">
-			<array>
-				<util:constant static-field="com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATE_KEYS_AS_TIMESTAMPS"/>
-			</array>
-		</property>
-		<property name="dateFormat">
-			<bean class="org.springframework.batch.admin.domain.support.ISO8601DateFormatWithMilliSeconds"/>
-		</property>
-		<property name="mixIns">
-			<util:map>
-				<entry key="org.springframework.batch.core.JobParameters" value="org.springframework.batch.admin.domain.support.JobParametersJacksonMixIn"/>
-				<entry key="org.springframework.batch.core.JobParameter" value="org.springframework.batch.admin.domain.support.JobParameterJacksonMixIn"/>
-				<entry key="org.springframework.batch.admin.domain.StepExecutionHistory" value="org.springframework.batch.admin.domain.support.StepExecutionHistoryJacksonMixIn"/>
-				<entry key="org.springframework.batch.core.ExitStatus" value="org.springframework.batch.admin.domain.support.ExitStatusJacksonMixIn"/>
-			</util:map>
-		</property>
-	</bean>
-
 	<bean id="sortResolver" class="org.springframework.data.web.HateoasSortHandlerMethodArgumentResolver" />
 
 	<bean id="pageableResolver" class="org.springframework.data.web.HateoasPageableHandlerMethodArgumentResolver">
@@ -53,24 +17,7 @@
 
 	<bean id="pagedResourcesAssemblerArgumentResolver" class="org.springframework.data.web.PagedResourcesAssemblerArgumentResolver">
 		<constructor-arg ref="pageableResolver" />
-		<constructor-arg>
-			<null />
-		</constructor-arg>
 	</bean>
-
-	<mvc:interceptors>
-		<bean class="org.springframework.batch.admin.web.interceptor.ContentTypeInterceptor">
-			<property name="extensions">
-				<list>
-					<value>rss</value>
-					<value>xml</value>
-					<value>txt</value>
-					<value>json</value>
-					<value>properties</value>
-				</list>
-			</property>
-		</bean>
-	</mvc:interceptors>
 
 	<!-- Support for Spring Integration HTTP endpoints -->
 	<bean class="org.springframework.web.servlet.mvc.SimpleControllerHandlerAdapter" />

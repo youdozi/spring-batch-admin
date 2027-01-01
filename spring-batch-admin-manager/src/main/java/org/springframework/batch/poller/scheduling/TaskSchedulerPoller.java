@@ -26,7 +26,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 
-import org.springframework.batch.poller.Poller;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.BeanFactoryAware;
@@ -39,13 +38,13 @@ import org.springframework.util.ErrorHandler;
 import org.springframework.util.ReflectionUtils;
 
 /**
- * A {@link Poller} implementation that uses a {@link TaskScheduler} to poll in
+ * Uses a {@link TaskScheduler} to poll in
  * a background thread.
  * 
  * @author Dave Syer
  * 
  */
-public class TaskSchedulerPoller<T> implements Poller<T>, BeanFactoryAware, InitializingBean {
+public class TaskSchedulerPoller<T> implements BeanFactoryAware, InitializingBean {
 
 	private static final String TASK_SCHEDULER_BEAN_NAME = "taskScheduler";
 
@@ -132,7 +131,7 @@ public class TaskSchedulerPoller<T> implements Poller<T>, BeanFactoryAware, Init
 	 * @param callback a {@link Callable} to use to retrieve a result
 	 * @return the result, or null if the operation times out
 	 * 
-	 * @see Poller#poll(Callable)
+	 * @see Callable
 	 */
 	public Future<T> poll(Callable<T> callback) throws Exception {
 
