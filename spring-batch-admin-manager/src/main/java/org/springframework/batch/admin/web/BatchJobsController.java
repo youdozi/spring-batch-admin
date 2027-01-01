@@ -24,15 +24,15 @@ import org.springframework.batch.admin.domain.DetailedJobInfo;
 import org.springframework.batch.admin.domain.DetailedJobInfoResource;
 import org.springframework.batch.admin.domain.JobExecutionInfo;
 import org.springframework.batch.admin.domain.NoSuchBatchJobException;
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.launch.NoSuchJobException;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedResourcesAssembler;
-import org.springframework.hateoas.ExposesResourceFor;
-import org.springframework.hateoas.PagedResources;
+import org.springframework.hateoas.server.ExposesResourceFor;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -48,7 +48,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
  * @since 2.0
  * 
  */
-@Controller
+@RestController
 @RequestMapping("/batch/configurations")
 @ExposesResourceFor(DetailedJobInfoResource.class)
 public class BatchJobsController extends AbstractBatchJobsController {
@@ -63,15 +63,15 @@ public class BatchJobsController extends AbstractBatchJobsController {
 	 */
 	@RequestMapping(value = "", method = RequestMethod.GET)
 	@ResponseStatus(HttpStatus.OK)
-	public PagedResources<DetailedJobInfoResource> jobs(Pageable pageable,
+	public PagedModel<DetailedJobInfoResource> jobs(Pageable pageable,
 			PagedResourcesAssembler<DetailedJobInfo> assembler) {
 		int total = jobService.countJobs();
-		Collection<String> names = jobService.listJobs(pageable.getOffset(), pageable.getPageSize());
+		Collection<String> names = jobService.listJobs(Math.toIntExact(pageable.getOffset()), pageable.getPageSize());
 		List<DetailedJobInfo> detailedJobs = new ArrayList<DetailedJobInfo>();
 		for (String name : names) {
 			detailedJobs.add(getJobInfo(name));
 		}
-		return assembler.toResource(
+		return assembler.toModel(
 				new PageImpl<DetailedJobInfo>(detailedJobs, pageable, total),
 				jobInfoResourceAssembler);
 	}
@@ -91,7 +91,7 @@ public class BatchJobsController extends AbstractBatchJobsController {
 	 * @return the detailed job info resource for the given job name.
 	 */
 	private DetailedJobInfoResource getJobInfoResource(String jobName) {
-		return jobInfoResourceAssembler.toResource(getJobInfo(jobName));
+		return jobInfoResourceAssembler.toModel(getJobInfo(jobName));
 	}
 
 	/**

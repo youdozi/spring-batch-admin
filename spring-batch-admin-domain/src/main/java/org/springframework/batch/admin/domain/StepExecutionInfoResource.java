@@ -16,12 +16,14 @@
 
 package org.springframework.batch.admin.domain;
 
+import static org.springframework.batch.admin.domain.BatchDates.toDate;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 import org.joda.time.DateTimeZone;
 import org.joda.time.format.DateTimeFormatter;
@@ -29,9 +31,9 @@ import org.joda.time.format.ISODateTimeFormat;
 
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.Step;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.hateoas.ResourceSupport;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.step.StepExecution;
+import org.springframework.hateoas.RepresentationModel;
 import org.springframework.util.Assert;
 
 
@@ -43,7 +45,7 @@ import org.springframework.util.Assert;
  * @since 2.0
  */
 @XmlRootElement
-public class StepExecutionInfoResource extends ResourceSupport {
+public class StepExecutionInfoResource extends RepresentationModel<StepExecutionInfoResource> {
 
 	private DateTimeFormatter dateFormat = ISODateTimeFormat.dateTime();
 
@@ -57,19 +59,19 @@ public class StepExecutionInfoResource extends ResourceSupport {
 
 	private BatchStatus status;
 
-	private int readCount;
+	private long readCount;
 
-	private int writeCount;
+	private long writeCount;
 
-	private int commitCount;
+	private long commitCount;
 
-	private int rollbackCount;
+	private long rollbackCount;
 
-	private int readSkipCount;
+	private long readSkipCount;
 
-	private int processSkipCount;
+	private long processSkipCount;
 
-	private int writeSkipCount;
+	private long writeSkipCount;
 
 	private String startTime;
 
@@ -83,7 +85,7 @@ public class StepExecutionInfoResource extends ResourceSupport {
 
 	private boolean terminateOnly;
 
-	private int filterCount;
+	private long filterCount;
 
 	private List<Throwable> failureExceptions;
 
@@ -122,16 +124,16 @@ public class StepExecutionInfoResource extends ResourceSupport {
 		this.readSkipCount = stepExecution.getReadSkipCount();
 		this.processSkipCount = stepExecution.getProcessSkipCount();
 		this.writeSkipCount = stepExecution.getWriteSkipCount();
-		this.startTime = dateFormat.print(stepExecution.getStartTime().getTime());
+		this.startTime = formatTime(stepExecution.getStartTime());
 
 		if(stepExecution.getEndTime() != null) {
-			this.endTime = dateFormat.print(stepExecution.getEndTime().getTime());
+			this.endTime = formatTime(stepExecution.getEndTime());
 		}
 		else {
 			this.endTime = "N/A";
 		}
 
-		this.lastUpdated = dateFormat.print(stepExecution.getLastUpdated().getTime());
+		this.lastUpdated = formatTime(stepExecution.getLastUpdated());
 		HashMap<String, Object> executionContextValues = new HashMap<String, Object>();
 
 		for (Map.Entry<String, Object> stringObjectEntry : stepExecution.getExecutionContext().entrySet()) {
@@ -167,31 +169,31 @@ public class StepExecutionInfoResource extends ResourceSupport {
 		return status;
 	}
 
-	public int getReadCount() {
+	public long getReadCount() {
 		return readCount;
 	}
 
-	public int getWriteCount() {
+	public long getWriteCount() {
 		return writeCount;
 	}
 
-	public int getCommitCount() {
+	public long getCommitCount() {
 		return commitCount;
 	}
 
-	public int getRollbackCount() {
+	public long getRollbackCount() {
 		return rollbackCount;
 	}
 
-	public int getReadSkipCount() {
+	public long getReadSkipCount() {
 		return readSkipCount;
 	}
 
-	public int getProcessSkipCount() {
+	public long getProcessSkipCount() {
 		return processSkipCount;
 	}
 
-	public int getWriteSkipCount() {
+	public long getWriteSkipCount() {
 		return writeSkipCount;
 	}
 
@@ -219,7 +221,7 @@ public class StepExecutionInfoResource extends ResourceSupport {
 		return terminateOnly;
 	}
 
-	public int getFilterCount() {
+	public long getFilterCount() {
 		return filterCount;
 	}
 
@@ -234,4 +236,8 @@ public class StepExecutionInfoResource extends ResourceSupport {
 	public Long getExecutionId() {
 		return executionId;
 	}
+	private String formatTime(java.time.LocalDateTime time) {
+		return time == null ? "N/A" : dateFormat.print(toDate(time).getTime());
+	}
+
 }

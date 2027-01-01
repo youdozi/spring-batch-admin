@@ -18,12 +18,16 @@
  */
 package org.springframework.batch.admin.domain;
 
+import static org.springframework.batch.admin.domain.BatchDates.toDate;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.TimeZone;
 
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.step.StepExecution;
 
 public class StepExecutionInfo {
 
@@ -59,7 +63,7 @@ public class StepExecutionInfo {
 		this.jobName = jobName;
 		this.jobExecutionId = jobExecutionId;
 		this.name = name;
-		this.stepExecution = new StepExecution(name, new JobExecution(jobExecutionId));
+		this.stepExecution = new StepExecution(name, new JobExecution(jobExecutionId, new JobInstance(-1, jobName), new JobParameters()));
 
 		if(timeZone != null) {
 			this.timeZone = timeZone;
@@ -84,10 +88,10 @@ public class StepExecutionInfo {
 		timeFormat.setTimeZone(timeZone);
 		dateFormat.setTimeZone(timeZone);
 		if (stepExecution.getStartTime() != null) {
-			this.startDate = dateFormat.format(stepExecution.getStartTime());
-			this.startTime = timeFormat.format(stepExecution.getStartTime());
-			Date endTime = stepExecution.getEndTime() != null ? stepExecution.getEndTime() : new Date();
-			this.durationMillis = endTime.getTime() - stepExecution.getStartTime().getTime();
+			this.startDate = dateFormat.format(toDate(stepExecution.getStartTime()));
+			this.startTime = timeFormat.format(toDate(stepExecution.getStartTime()));
+			Date endTime = stepExecution.getEndTime() != null ? toDate(stepExecution.getEndTime()) : new Date();
+			this.durationMillis = endTime.getTime() - toDate(stepExecution.getStartTime()).getTime();
 			this.duration = durationFormat.format(new Date(durationMillis));
 		}
 

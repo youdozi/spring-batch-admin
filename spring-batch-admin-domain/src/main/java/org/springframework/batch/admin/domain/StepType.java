@@ -16,7 +16,7 @@
 package org.springframework.batch.admin.domain;
 
 import org.springframework.batch.core.job.flow.FlowStep;
-import org.springframework.batch.core.partition.support.PartitionStep;
+import org.springframework.batch.core.partition.PartitionStep;
 import org.springframework.batch.core.step.job.JobStep;
 import org.springframework.batch.core.step.tasklet.TaskletStep;
 import org.springframework.util.StringUtils;

@@ -18,10 +18,10 @@ package org.springframework.batch.admin.domain.support;
 
 import java.util.Properties;
 
-import org.springframework.batch.core.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.batch.core.converter.DefaultJobParametersConverter;
 import org.springframework.batch.core.converter.JobParametersConverter;
-import org.springframework.batch.support.PropertiesConverter;
+import org.springframework.batch.infrastructure.support.PropertiesConverter;
 
 /**
  * Helper class for extracting a String representation of {@link JobParameters}
@@ -53,7 +53,13 @@ public class JobParametersExtractor {
 	}
 
 	public JobParameters fromString(String params) {
-		Properties properties = PropertiesConverter.stringToProperties(params);
+		if (params == null || params.isBlank()) {
+			return new JobParameters();
+		}
+		// A comma followed by an assignment separates legacy form entries.
+		// Other commas remain available for the Batch 6 type and identity fields.
+		Properties properties = PropertiesConverter.stringToProperties(
+				params.replaceAll(",(?=[ \t]*[^,=\r\n]+\s*=)", "\n"));
 		return converter.getJobParameters(properties);
 	}
 

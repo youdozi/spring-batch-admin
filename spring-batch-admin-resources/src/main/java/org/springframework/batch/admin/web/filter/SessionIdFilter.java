@@ -17,11 +17,11 @@ package org.springframework.batch.admin.web.filter;
 
 import java.io.IOException;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpServletResponseWrapper;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponseWrapper;
 
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -67,10 +67,6 @@ public class SessionIdFilter extends OncePerRequestFilter {
 			super(response);
 		}
 
-		@Override
-		public String encodeRedirectUrl(String url) {
-			return encodeRedirectURL(url);
-		}
 
 		@Override
 		public String encodeRedirectURL(String url) {
@@ -78,10 +74,6 @@ public class SessionIdFilter extends OncePerRequestFilter {
 			return stripSessionId(encoded);
 		}
 
-		@Override
-		public String encodeUrl(String url) {
-			return encodeURL(url);
-		}
 
 		@Override
 		public String encodeURL(String url) {

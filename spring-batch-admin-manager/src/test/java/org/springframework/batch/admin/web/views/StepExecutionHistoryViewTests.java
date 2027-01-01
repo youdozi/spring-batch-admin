@@ -26,7 +26,7 @@ import org.junit.runner.RunWith;
 import org.springframework.batch.admin.domain.StepExecutionHistory;
 import org.springframework.batch.admin.domain.StepExecutionInfo;
 import org.springframework.batch.admin.domain.StepExecutionProgress;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.test.MetaDataInstanceFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -54,7 +54,8 @@ public class StepExecutionHistoryViewTests extends AbstractManagerViewTests {
 	public void testHistoryView() throws Exception {
 		StepExecution oldStepExecution = MetaDataInstanceFactory
 				.createStepExecution();
-		oldStepExecution.setEndTime(new Date());
+		oldStepExecution.setStartTime(java.time.LocalDateTime.now().minusSeconds(1));
+		oldStepExecution.setEndTime(java.time.LocalDateTime.now());
 		StepExecutionHistory stepExecutionHistory = new StepExecutionHistory(
 				"step");
 		stepExecutionHistory.append(oldStepExecution);
@@ -71,9 +72,11 @@ public class StepExecutionHistoryViewTests extends AbstractManagerViewTests {
 	public void testProgressView() throws Exception {
 		StepExecution oldStepExecution = MetaDataInstanceFactory
 				.createStepExecution();
-		oldStepExecution.setEndTime(new Date());
+		oldStepExecution.setStartTime(java.time.LocalDateTime.now().minusSeconds(1));
+		oldStepExecution.setEndTime(java.time.LocalDateTime.now());
 		StepExecution stepExecution = MetaDataInstanceFactory
 				.createStepExecution();
+		stepExecution.setStartTime(java.time.LocalDateTime.now().minusNanos(500_000_000));
 		model.put("stepExecutionInfo", new StepExecutionInfo(stepExecution,
 				TimeZone.getTimeZone("GMT")));
 		StepExecutionHistory stepExecutionHistory = new StepExecutionHistory(

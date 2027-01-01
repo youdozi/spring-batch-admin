@@ -18,9 +18,9 @@ package org.springframework.batch.admin.domain;
 
 import java.util.TimeZone;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.util.Assert;
 
 

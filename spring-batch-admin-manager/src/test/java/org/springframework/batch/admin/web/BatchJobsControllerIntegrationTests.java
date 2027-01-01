@@ -36,8 +36,8 @@ import org.junit.runner.RunWith;
 
 import org.springframework.batch.admin.domain.JobExecutionInfo;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParametersBuilder;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
@@ -63,12 +63,12 @@ public class BatchJobsControllerIntegrationTests extends AbstractControllerInteg
 	public void before() throws Exception {
 		Date startTime = new Date(1000);
 		Date endTime = new Date(2000);
-		execution = new JobExecution(0L,
-				new JobParametersBuilder().addString("foo", "bar").addLong("foo2", 0L).toJobParameters());
+		execution = new JobExecution(0L, new org.springframework.batch.core.job.JobInstance(1L, "job1"), new JobParametersBuilder().addString("foo", "bar").addLong("foo2", 0L).toJobParameters());
 		execution.setExitStatus(ExitStatus.COMPLETED);
-		execution.setStartTime(startTime);
-		execution.setEndTime(endTime);
-		execution.setLastUpdated(new Date());
+		execution.setStatus(org.springframework.batch.core.BatchStatus.COMPLETED);
+		execution.setStartTime(startTime.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime());
+		execution.setEndTime(endTime.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime());
+		execution.setLastUpdated(java.time.LocalDateTime.now());
 	}
 
 	@SuppressWarnings("unchecked")
@@ -88,30 +88,30 @@ public class BatchJobsControllerIntegrationTests extends AbstractControllerInteg
 		mockMvc.perform(
 				get("/batch/configurations").accept(
 						MediaType.APPLICATION_JSON)).andDo(print()).andExpect(
-				status().isOk()).andExpect(jsonPath("$.pagedResources.content", Matchers.hasSize(2))).andExpect(
-				jsonPath("$.pagedResources.content[*].executionCount", contains(2, 1))).andExpect(
-				jsonPath("$.pagedResources.content[*].launchable", contains(false, true))).andExpect(
-				jsonPath("$.pagedResources.content[*].incrementable", contains(false, true))).andExpect(
-				jsonPath("$.pagedResources.content[*].jobInstanceId", contains(nullValue(), nullValue()))).andExpect(
-				jsonPath("$.pagedResources.content[*].startTime", contains("1970-01-01T00:00:01.000Z", null))).andExpect(
-				jsonPath("$.pagedResources.content[*].endTime", contains("1970-01-01T00:00:02.000Z", null))).andExpect(
-				jsonPath("$.pagedResources.content[*].stepExecutionCount", contains(info.getStepExecutionCount(), 0))).andExpect(
-				jsonPath("$.pagedResources.content[*].jobParameters.parameters['foo'].value", contains("bar")))
+				status().isOk()).andExpect(jsonPath("$.content", Matchers.hasSize(2))).andExpect(
+				jsonPath("$.content[*].executionCount", contains(2, 1))).andExpect(
+				jsonPath("$.content[*].launchable", contains(false, true))).andExpect(
+				jsonPath("$.content[*].incrementable", contains(false, true))).andExpect(
+				jsonPath("$.content[*].jobInstanceId", contains(1, null))).andExpect(
+				jsonPath("$.content[*].startTime", contains("1970-01-01T00:00:01.000Z", null))).andExpect(
+				jsonPath("$.content[*].endTime", contains("1970-01-01T00:00:02.000Z", null))).andExpect(
+				jsonPath("$.content[*].stepExecutionCount", contains(info.getStepExecutionCount(), 0))).andExpect(
+				jsonPath("$.content[*].jobParameters.parameters[?(@.name == 'foo')].value", contains("bar")))
 
 				// should contain the display name (ie- without the .job suffix)
-				.andExpect(jsonPath("$.pagedResources.content[0].name", equalTo("job1"))).andExpect(
-						jsonPath("$.pagedResources.content[0].jobInstanceId", nullValue()))
+				.andExpect(jsonPath("$.content[0].name", equalTo("job1"))).andExpect(
+						jsonPath("$.content[0].jobInstanceId", org.hamcrest.Matchers.is(1)))
 
-				.andExpect(jsonPath("$.pagedResources.content[1].name", equalTo("job2"))).andExpect(
-						jsonPath("$.pagedResources.content[1].jobInstanceId", nullValue()))
+				.andExpect(jsonPath("$.content[1].name", equalTo("job2"))).andExpect(
+						jsonPath("$.content[1].jobInstanceId", nullValue()))
 
 				// exit status is non null for job 0 and null for job 1
 				.andExpect(
-						jsonPath("$.pagedResources.content[0].exitStatus.exitDescription",
+						jsonPath("$.content[0].exitStatus.exitDescription",
 								equalTo(execution.getExitStatus().getExitDescription()))).andExpect(
-						jsonPath("$.pagedResources.content[0].exitStatus.exitCode", equalTo(execution.getExitStatus().getExitCode()))).andExpect(
-						jsonPath("$.pagedResources.content[0].exitStatus.running", equalTo(false))).andExpect(
-						jsonPath("$.pagedResources.content[1].exitStatus", nullValue()));
+						jsonPath("$.content[0].exitStatus.exitCode", equalTo(execution.getExitStatus().getExitCode()))).andExpect(
+						jsonPath("$.content[0].exitStatus.running", equalTo(false))).andExpect(
+						jsonPath("$.content[1].exitStatus", nullValue()));
 	}
 
 	@Test
@@ -127,26 +127,26 @@ public class BatchJobsControllerIntegrationTests extends AbstractControllerInteg
 		mockMvc.perform(
 				get("/batch/configurations").param("page", "0").param("size", "1").accept(
 						MediaType.APPLICATION_JSON)).andDo(print()).andExpect(
-				status().isOk()).andExpect(jsonPath("$.pagedResources.content", Matchers.hasSize(1))).andExpect(
-				jsonPath("$.pagedResources.content[*].executionCount", contains(2))).andExpect(
-				jsonPath("$.pagedResources.content[*].launchable", contains(false))).andExpect(
-				jsonPath("$.pagedResources.content[*].incrementable", contains(false))).andExpect(
-				jsonPath("$.pagedResources.content[*].jobInstanceId", contains(nullValue()))).andExpect(
-				jsonPath("$.pagedResources.content[*].startTime", contains("1970-01-01T00:00:01.000Z"))).andExpect(
-				jsonPath("$.pagedResources.content[*].endTime", contains("1970-01-01T00:00:02.000Z"))).andExpect(
-				jsonPath("$.pagedResources.content[*].stepExecutionCount", contains(info.getStepExecutionCount()))).andExpect(
-				jsonPath("$.pagedResources.content[*].jobParameters.parameters['foo'].value", contains("bar"))).andExpect(
-				jsonPath("$.pagedResources.content[*].jobParameters.parameters['foo2'].value", contains(0)))
+				status().isOk()).andExpect(jsonPath("$.content", Matchers.hasSize(1))).andExpect(
+				jsonPath("$.content[*].executionCount", contains(2))).andExpect(
+				jsonPath("$.content[*].launchable", contains(false))).andExpect(
+				jsonPath("$.content[*].incrementable", contains(false))).andExpect(
+				jsonPath("$.content[*].jobInstanceId", contains(1))).andExpect(
+				jsonPath("$.content[*].startTime", contains("1970-01-01T00:00:01.000Z"))).andExpect(
+				jsonPath("$.content[*].endTime", contains("1970-01-01T00:00:02.000Z"))).andExpect(
+				jsonPath("$.content[*].stepExecutionCount", contains(info.getStepExecutionCount()))).andExpect(
+				jsonPath("$.content[*].jobParameters.parameters[?(@.name == 'foo')].value", contains("bar"))).andExpect(
+				jsonPath("$.content[*].jobParameters.parameters[?(@.name == 'foo2')].value", contains(0)))
 
 				// should contain the display name (ie- without the .job suffix)
-				.andExpect(jsonPath("$.pagedResources.content[0].name", equalTo("job1"))).andExpect(
-						jsonPath("$.pagedResources.content[0].jobInstanceId", nullValue()))
+				.andExpect(jsonPath("$.content[0].name", equalTo("job1"))).andExpect(
+						jsonPath("$.content[0].jobInstanceId", org.hamcrest.Matchers.is(1)))
 
 				.andExpect(
-						jsonPath("$.pagedResources.content[0].exitStatus.exitDescription",
+						jsonPath("$.content[0].exitStatus.exitDescription",
 								equalTo(execution.getExitStatus().getExitDescription()))).andExpect(
-						jsonPath("$.pagedResources.content[0].exitStatus.exitCode", equalTo(execution.getExitStatus().getExitCode()))).andExpect(
-						jsonPath("$.pagedResources.content[0].exitStatus.running", equalTo(false)));
+						jsonPath("$.content[0].exitStatus.exitCode", equalTo(execution.getExitStatus().getExitCode()))).andExpect(
+						jsonPath("$.content[0].exitStatus.running", equalTo(false)));
 	}
 
 	@Test
@@ -154,8 +154,8 @@ public class BatchJobsControllerIntegrationTests extends AbstractControllerInteg
 		when(jobService.isLaunchable("job1")).thenReturn(false);
 		when(jobService.countJobExecutionsForJob("job1")).thenReturn(2);
 		when(jobService.isIncrementable("job1")).thenReturn(false);
-		JobExecution jobExecution = new JobExecution(5l);
-		jobExecution.setLastUpdated(new Date());
+		JobExecution jobExecution = new JobExecution(5l, new org.springframework.batch.core.job.JobInstance(1L, "job1"), new org.springframework.batch.core.job.parameters.JobParameters());
+		jobExecution.setLastUpdated(java.time.LocalDateTime.now());
 		when(jobService.listJobExecutionsForJob("job1", 0, 1)).thenReturn(Arrays.asList(jobExecution));
 
 		mockMvc.perform(
@@ -164,10 +164,10 @@ public class BatchJobsControllerIntegrationTests extends AbstractControllerInteg
 						.param("pageSize", "20")
 						.accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isOk()).andDo(print())
-				.andExpect(jsonPath("$.detailedJobInfoResource.executionCount").value(2))
-				.andExpect(jsonPath("$.detailedJobInfoResource.launchable").value(false))
-				.andExpect(jsonPath("$.detailedJobInfoResource.incrementable").value(false))
-				.andExpect(jsonPath("$.detailedJobInfoResource.jobInstanceId", nullValue()));
+				.andExpect(jsonPath("$.executionCount").value(2))
+				.andExpect(jsonPath("$.launchable").value(false))
+				.andExpect(jsonPath("$.incrementable").value(false))
+				.andExpect(jsonPath("$.jobInstanceId", org.hamcrest.Matchers.is(1)));
 	}
 
 }

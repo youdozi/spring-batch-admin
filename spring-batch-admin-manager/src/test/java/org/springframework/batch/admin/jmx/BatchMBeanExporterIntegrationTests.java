@@ -24,8 +24,9 @@ import javax.management.ObjectName;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParameters;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.step.StepExecution;
+import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
@@ -60,7 +61,7 @@ public class BatchMBeanExporterIntegrationTests {
 	@Test
 	public void testMBeanCreation() throws Exception {
 		JobExecution jobExecution = jobRepository.createJobExecution("foo", new JobParameters());
-		jobRepository.add(jobExecution.createStepExecution("step"));
+		jobRepository.createStepExecution("step", jobExecution);
 		init();
 		// System.err.println(server.queryNames(new ObjectName("*:type=JobExecution,name=foo,*"), null));
 		assertEquals(2, server.queryNames(new ObjectName("*:type=JobExecution,name=foo,*"), null).size());
@@ -70,7 +71,7 @@ public class BatchMBeanExporterIntegrationTests {
 	@Test
 	public void testMBeanCreationWithIllegalCharacter() throws Exception {
 		JobExecution jobExecution = jobRepository.createJobExecution("bar", new JobParameters());
-		jobRepository.add(jobExecution.createStepExecution("step:partition0"));
+		jobRepository.createStepExecution("step:partition0", jobExecution);
 		init();
 		assertEquals(2, server.queryNames(new ObjectName("*:type=JobExecution,name=bar,*"), null).size());
 	}

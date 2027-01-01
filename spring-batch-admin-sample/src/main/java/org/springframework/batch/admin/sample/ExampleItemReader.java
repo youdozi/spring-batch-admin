@@ -15,7 +15,7 @@
  */
 package org.springframework.batch.admin.sample;
 
-import org.springframework.batch.item.ItemReader;
+import org.springframework.batch.infrastructure.item.ItemReader;
 
 /**
  * {@link ItemReader} with hard-coded input data.

@@ -19,7 +19,7 @@ package org.springframework.batch.admin.web.resource;
 import org.springframework.batch.admin.domain.StepExecutionProgressInfo;
 import org.springframework.batch.admin.domain.StepExecutionProgressInfoResource;
 import org.springframework.batch.admin.web.BatchStepExecutionsController;
-import org.springframework.hateoas.mvc.ResourceAssemblerSupport;
+import org.springframework.hateoas.server.mvc.RepresentationModelAssemblerSupport;
 
 
 /**
@@ -29,19 +29,19 @@ import org.springframework.hateoas.mvc.ResourceAssemblerSupport;
  * @since 2.0
  */
 public class StepExecutionProgressInfoResourceAssembler extends
-		ResourceAssemblerSupport<StepExecutionProgressInfo, StepExecutionProgressInfoResource> {
+		RepresentationModelAssemblerSupport<StepExecutionProgressInfo, StepExecutionProgressInfoResource> {
 
 	public StepExecutionProgressInfoResourceAssembler() {
 		super(BatchStepExecutionsController.class, StepExecutionProgressInfoResource.class);
 	}
 
 	@Override
-	public StepExecutionProgressInfoResource toResource(StepExecutionProgressInfo entity) {
-		return createResourceWithId(entity.getStepExecutionId(), entity, entity.getStepExecution().getJobExecutionId());
+	public StepExecutionProgressInfoResource toModel(StepExecutionProgressInfo entity) {
+		return createModelWithId(entity.getStepExecutionId(), entity, entity.getStepExecution().getJobExecutionId());
 	}
 
 	@Override
-	protected StepExecutionProgressInfoResource instantiateResource(StepExecutionProgressInfo entity) {
+	protected StepExecutionProgressInfoResource instantiateModel(StepExecutionProgressInfo entity) {
 		return new StepExecutionProgressInfoResource(entity.getStepExecution(), entity.getStepExecutionHistory(),
 				entity.getEstimatedPercentComplete(), entity.isFinished(), entity.getDuration(), entity.getTimeZone());
 	}

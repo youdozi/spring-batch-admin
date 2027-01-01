@@ -24,8 +24,8 @@ import org.springframework.batch.admin.domain.JobExecutionInfo;
 import org.springframework.batch.admin.domain.JobInstanceInfoResource;
 import org.springframework.batch.admin.web.BatchJobInstancesController;
 import org.springframework.batch.admin.web.JobInstanceInfo;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.hateoas.mvc.ResourceAssemblerSupport;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.hateoas.server.mvc.RepresentationModelAssemblerSupport;
 
 
 /**
@@ -35,7 +35,7 @@ import org.springframework.hateoas.mvc.ResourceAssemblerSupport;
  * @author Ilayaperumal Gopinathan
  */
 public class JobInstanceInfoResourceAssembler extends
-		ResourceAssemblerSupport<JobInstanceInfo, JobInstanceInfoResource> {
+		RepresentationModelAssemblerSupport<JobInstanceInfo, JobInstanceInfoResource> {
 
 	JobExecutionInfoResourceAssembler jobExecutionInfoResourceAssembler = new JobExecutionInfoResourceAssembler();
 
@@ -44,12 +44,12 @@ public class JobInstanceInfoResourceAssembler extends
 	}
 
 	@Override
-	public JobInstanceInfoResource toResource(JobInstanceInfo entity) {
-		return createResourceWithId(entity.getJobInstance().getId(), entity);
+	public JobInstanceInfoResource toModel(JobInstanceInfo entity) {
+		return createModelWithId(entity.getJobInstance().getId(), entity);
 	}
 
 	@Override
-	protected JobInstanceInfoResource instantiateResource(JobInstanceInfo entity) {
+	protected JobInstanceInfoResource instantiateModel(JobInstanceInfo entity) {
 		Collection<JobExecution> jobExecutions = entity.getJobExecutions();
 		Collection<JobExecutionInfo> infos = new ArrayList<JobExecutionInfo>(jobExecutions.size());
 
@@ -58,6 +58,6 @@ public class JobInstanceInfoResourceAssembler extends
 		}
 
 		return new JobInstanceInfoResource(entity.getJobInstance(),
-				jobExecutionInfoResourceAssembler.toResources(infos));
+				infos.stream().map(jobExecutionInfoResourceAssembler::toModel).toList());
 	}
 }

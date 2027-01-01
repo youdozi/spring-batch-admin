@@ -27,10 +27,10 @@ import org.mockito.MockitoAnnotations;
 
 import org.springframework.batch.admin.service.JobService;
 import org.springframework.batch.admin.domain.JobInfo;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParametersIncrementer;
-import org.springframework.batch.core.JobParametersValidator;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParametersIncrementer;
+import org.springframework.batch.core.job.parameters.JobParametersValidator;
 import org.springframework.batch.core.configuration.support.DefaultJobLoader;
 import org.springframework.batch.core.configuration.support.MapJobRegistry;
 import org.springframework.context.support.StaticApplicationContext;

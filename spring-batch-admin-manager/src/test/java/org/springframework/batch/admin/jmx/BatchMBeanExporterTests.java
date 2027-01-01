@@ -18,7 +18,7 @@ package org.springframework.batch.admin.jmx;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.anyObject;
+import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.isA;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -85,20 +85,27 @@ public class BatchMBeanExporterTests {
 
 		MBeanServer server = mock(MBeanServer.class);
 		exporter.setServer(server);
-		when(server.registerMBean(anyObject(), isA(ObjectName.class))).thenReturn(new ObjectInstance(new ObjectName(exporter.getBeanKeyForJobExecution("foo")), SimpleJobExecutionMetrics.class.getName()));
-		when(server.registerMBean(anyObject(), isA(ObjectName.class))).thenReturn(new ObjectInstance(new ObjectName(exporter.getBeanKeyForStepExecution("foo", "step")), SimpleStepExecutionMetrics.class.getName()));
+		when(server.registerMBean(any(), isA(ObjectName.class))).thenReturn(new ObjectInstance(new ObjectName(exporter.getBeanKeyForJobExecution("foo")), SimpleJobExecutionMetrics.class.getName()));
+		when(server.registerMBean(any(), isA(ObjectName.class))).thenReturn(new ObjectInstance(new ObjectName(exporter.getBeanKeyForStepExecution("foo", "step")), SimpleStepExecutionMetrics.class.getName()));
 
 		JobService jobService = mock(JobService.class);
 		exporter.setJobService(jobService);
 
 
 		when(jobService.listJobs(0, Integer.MAX_VALUE)).thenReturn(Arrays.asList("foo"));
-		when(jobService.listJobExecutionsForJob("foo", 0, 1)).thenReturn(Arrays.asList(MetaDataInstanceFactory.createJobExecutionWithStepExecutions(123L, Arrays.asList("step"))));
+		when(jobService.getStepNamesForJob("foo")).thenReturn(java.util.List.of("step"));
+		when(jobService.listJobExecutionsForJob("foo", 0, 1)).thenReturn(Arrays.asList(executionWithStep()));
 
 		exporter.doStart();
 		
 		assertTrue(stepCalled.get());
 		assertTrue(jobCalled.get());
+	}
+
+	private static org.springframework.batch.core.job.JobExecution executionWithStep() {
+		var execution = MetaDataInstanceFactory.createJobExecution(123L);
+		execution.addStepExecution(new org.springframework.batch.core.step.StepExecution(1234L, "step", execution));
+		return execution;
 	}
 
 	public static class MyStepExecutionMetrics extends SimpleStepExecutionMetrics {

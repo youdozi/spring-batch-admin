@@ -15,7 +15,7 @@
  */
 package org.springframework.batch.admin.service;
 
-import org.springframework.batch.core.JobExecutionException;
+import org.springframework.batch.core.job.JobExecutionException;
 
 @SuppressWarnings("serial")
 public class NoSuchStepExecutionException extends JobExecutionException {

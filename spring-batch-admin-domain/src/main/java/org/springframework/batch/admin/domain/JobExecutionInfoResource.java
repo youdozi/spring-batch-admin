@@ -16,13 +16,15 @@
 
 package org.springframework.batch.admin.domain;
 
+import static org.springframework.batch.admin.domain.BatchDates.toDate;
+
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.joda.time.DateTimeZone;
@@ -31,11 +33,11 @@ import org.joda.time.format.ISODateTimeFormat;
 
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.hateoas.PagedResources;
-import org.springframework.hateoas.ResourceSupport;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.hateoas.PagedModel;
+import org.springframework.hateoas.RepresentationModel;
 
 
 /**
@@ -47,7 +49,7 @@ import org.springframework.hateoas.ResourceSupport;
  * @since 2.0
  */
 @XmlRootElement
-public class JobExecutionInfoResource extends ResourceSupport {
+public class JobExecutionInfoResource extends RepresentationModel<JobExecutionInfoResource> {
 
 	private DateTimeFormatter dateFormat = ISODateTimeFormat.dateTime();
 
@@ -106,12 +108,12 @@ public class JobExecutionInfoResource extends ResourceSupport {
 		}
 
 		this.executionId = jobExecution.getId();
-		this.jobId = jobExecution.getJobId();
+		this.jobId = jobExecution.getJobInstance().getId();
 		this.stepExecutionCount = jobExecution.getStepExecutions().size();
 		this.jobParameters = jobExecution.getJobParameters();
 		this.status = jobExecution.getStatus();
 		this.exitStatus = jobExecution.getExitStatus();
-		this.jobConfigurationName = jobExecution.getJobConfigurationName();
+		this.jobConfigurationName = null;
 		this.failureExceptions = jobExecution.getFailureExceptions();
 		Map<String, Object> executionContextEntires =
 				new HashMap<String, Object>(jobExecution.getExecutionContext().size());
@@ -130,7 +132,7 @@ public class JobExecutionInfoResource extends ResourceSupport {
 			BatchStatus status = jobExecution.getStatus();
 			this.restartable = status.isGreaterThan(BatchStatus.STOPPING) && status.isLessThan(BatchStatus.ABANDONED);
 			this.abandonable = status.isGreaterThan(BatchStatus.STARTED) && status != BatchStatus.ABANDONED;
-			this.stoppable = status.isLessThan(BatchStatus.STOPPING) && status != BatchStatus.COMPLETED;
+			this.stoppable = status == BatchStatus.STARTING || status == BatchStatus.STARTED;
 		}
 		else {
 			this.jobName = "?";
@@ -138,14 +140,14 @@ public class JobExecutionInfoResource extends ResourceSupport {
 
 		this.dateFormat = this.dateFormat.withZone(DateTimeZone.forTimeZone(timeZone));
 
-		this.createDate = dateFormat.print(jobExecution.getCreateTime().getTime());
-		this.lastUpdated = dateFormat.print(jobExecution.getLastUpdated().getTime());
+		this.createDate = formatTime(jobExecution.getCreateTime());
+		this.lastUpdated = formatTime(jobExecution.getLastUpdated());
 
 		if (jobExecution.getStartTime() != null) {
-			this.startTime = dateFormat.print(jobExecution.getStartTime().getTime());
+			this.startTime = formatTime(jobExecution.getStartTime());
 
 			if(!jobExecution.isRunning()) {
-				this.endTime = dateFormat.print(jobExecution.getEndTime().getTime());
+				this.endTime = formatTime(jobExecution.getEndTime());
 			}
 			else {
 				this.endTime = "N/A";
@@ -252,7 +254,11 @@ public class JobExecutionInfoResource extends ResourceSupport {
 	 *
 	 * @author Gunnar Hillert
 	 */
-	public static class Page extends PagedResources<JobExecutionInfoResource> {
+	public static class Page extends PagedModel<JobExecutionInfoResource> {
 
 	}
+	private String formatTime(java.time.LocalDateTime time) {
+		return time == null ? "N/A" : dateFormat.print(toDate(time).getTime());
+	}
+
 }

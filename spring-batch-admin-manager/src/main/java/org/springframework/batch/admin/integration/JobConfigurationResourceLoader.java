@@ -20,7 +20,7 @@ import java.util.Collection;
 
 import org.springframework.batch.admin.service.JobService;
 import org.springframework.batch.admin.domain.JobInfo;
-import org.springframework.batch.core.Job;
+import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.configuration.DuplicateJobException;
 import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.configuration.support.ApplicationContextFactory;

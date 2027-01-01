@@ -29,10 +29,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedResourcesAssembler;
-import org.springframework.hateoas.ExposesResourceFor;
-import org.springframework.hateoas.PagedResources;
+import org.springframework.hateoas.server.ExposesResourceFor;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -47,7 +47,7 @@ import org.springframework.web.util.HtmlUtils;
 /**
  * @author Michael Minella
  */
-@Controller
+@RestController
 @RequestMapping("/batch/files")
 @ExposesResourceFor(FileInfoResource.class)
 public class BatchFileController extends AbstractBatchJobsController {
@@ -59,12 +59,12 @@ public class BatchFileController extends AbstractBatchJobsController {
 
 	@RequestMapping(value = "", method = RequestMethod.GET)
 	@ResponseStatus(HttpStatus.OK)
-	public PagedResources<FileInfoResource> list(Pageable pageable,
+	public PagedModel<FileInfoResource> list(Pageable pageable,
 			PagedResourcesAssembler<FileInfo> assembler) throws IOException {
 
-		List<FileInfo> files = fileService.getFiles(pageable.getOffset(), pageable.getPageSize());
+		List<FileInfo> files = fileService.getFiles(Math.toIntExact(pageable.getOffset()), pageable.getPageSize());
 
-		return assembler.toResource(
+		return assembler.toModel(
 				new PageImpl<FileInfo>(files, pageable, fileService.countFiles()),
 				fileInfoResourceAssembler);
 	}
@@ -74,7 +74,7 @@ public class BatchFileController extends AbstractBatchJobsController {
 	public FileInfoResource delete(@RequestParam(defaultValue = "**") String pattern) throws Exception {
 		FileInfo fileInfo = new FileInfo(pattern, "", true, fileService.delete(pattern));
 
-		return fileInfoResourceAssembler.toResource(fileInfo);
+		return fileInfoResourceAssembler.toModel(fileInfo);
 	}
 
 	@RequestMapping(value = "", method = RequestMethod.POST)

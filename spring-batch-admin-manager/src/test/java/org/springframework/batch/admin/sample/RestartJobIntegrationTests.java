@@ -30,7 +30,7 @@ import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.test.JobRepositoryTestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,7 +64,7 @@ public class RestartJobIntegrationTests {
 
 	@Autowired
 	public void initializeTestUtils(JobRepository jobRepository, DataSource dataSource) {
-		jobRepositoryTestUtils = new JobRepositoryTestUtils(jobRepository, dataSource);
+		jobRepositoryTestUtils = new JobRepositoryTestUtils(jobRepository);
 	}
 
 	@Rule

@@ -12,7 +12,7 @@
 
 	<service-activator input-channel="job-requests" output-channel="job-operator">
 		<beans:bean class="org.springframework.batch.integration.launch.JobLaunchingMessageHandler">
-			<beans:constructor-arg ref="jobLauncher" />
+			<beans:constructor-arg ref="jobOperator" />
 		</beans:bean>
 	</service-activator>
 

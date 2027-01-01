@@ -19,7 +19,7 @@ package org.springframework.batch.admin.domain.support;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 /**
- * Jackson MixIn for {@link org.springframework.batch.core.JobParameter} de-serialization.
+ * Jackson MixIn for {@link org.springframework.batch.core.job.parameters.JobParameter} de-serialization.
  * 
  * @author Gunnar Hillert
  * @since 2.0

@@ -3,6 +3,7 @@
 	<p/>
 	<#assign launch_url><@spring.url relativeUrl="${servletPath}/jobs/${jobInfo.name}"/></#assign>
 	<form id="launchForm" action="${launch_url}" method="POST">
+	<#if _csrf??><input type="hidden" name="${_csrf.parameterName?html}" value="${_csrf.token?html}" /></#if>
 
 		<#if launchRequest??>
 			<@spring.bind path="launchRequest" />
@@ -32,7 +33,9 @@
 	<script type="text/javascript">
 		<#assign message><@spring.messageText code="invalid.job.parameters" text="Invalid Job Parameters (use comma or new-line separator)"/></#assign>
 		$.validator.addMethod('jobParameters', function (value) { 
-		    return !value || /([\w\.-_\)\(]+=[^,\n]*[,\n])*([\w\.-_\)\(]+=[^,]*$)/m.test(value); 
+		    return value.split(/\r?\n|,(?=[ \t]*[^,=\r\n]+[ \t]*=)/).every(function (entry) {
+		        return !entry.trim() || /^[ \t]*(?:\\.|[^\s=])+[ \t]*=/.test(entry);
+		    });
 		}, '${message}');
 		$(function(){
 		   $("#launchForm").validate();

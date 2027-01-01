@@ -21,8 +21,8 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -120,7 +120,6 @@ public class FileController {
 			@RequestParam(defaultValue = "20") int pageSize) throws Exception {
 
 		List<FileInfo> files = fileService.getFiles(startFile, pageSize);
-		Collections.sort(files);
 		model.put("files", files);
 
 	}
@@ -132,7 +131,8 @@ public class FileController {
 
 		list(model, startFile, pageSize);
 
-		String path = request.getPathInfo().substring("/files/".length());
+		String lookupPath = request.getRequestURI().substring(request.getContextPath().length());
+		String path = org.springframework.web.util.UriUtils.decode(lookupPath.substring("/files/".length()), java.nio.charset.StandardCharsets.UTF_8);
 		Resource file = fileService.getResource(path);
 		if (file == null || !file.exists()) {
 			errors.reject("file.download.missing", new Object[] { path },
@@ -164,6 +164,12 @@ public class FileController {
 
 		return "redirect:files";
 
+	}
+
+	@RequestMapping({"/configuration", "/job-configuration"})
+	public org.springframework.http.ResponseEntity<String> retiredConfigurationUpload() {
+		return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.GONE)
+				.body("Register jobs as Spring beans in the application. Runtime XML upload is unavailable.");
 	}
 
 }

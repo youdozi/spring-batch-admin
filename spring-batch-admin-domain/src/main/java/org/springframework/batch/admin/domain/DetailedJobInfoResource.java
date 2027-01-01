@@ -16,10 +16,10 @@
 
 package org.springframework.batch.admin.domain;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParameters;
 
 
 /**

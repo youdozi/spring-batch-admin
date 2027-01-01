@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.TimeZone;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -36,17 +37,17 @@ import org.springframework.batch.admin.domain.JobExecutionInfo;
 import org.springframework.batch.admin.domain.JobInfo;
 import org.springframework.batch.admin.domain.StepExecutionInfo;
 import org.springframework.batch.admin.service.JobService;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
-import org.springframework.batch.core.JobParametersInvalidException;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.launch.JobExecutionNotRunningException;
 import org.springframework.batch.core.launch.NoSuchJobException;
 import org.springframework.batch.core.launch.NoSuchJobExecutionException;
 import org.springframework.batch.core.launch.NoSuchJobInstanceException;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
-import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
@@ -217,13 +218,30 @@ public class JobExecutionController {
 
 	}
 
+	@RequestMapping(value = { "/jobs/{jobName}/{jobInstanceId}/executions.json", "/jobs/{jobName}/{jobInstanceId}.json" },
+			method = RequestMethod.GET)
+	public String listForInstanceJson(Model model, @PathVariable String jobName, @PathVariable long jobInstanceId,
+			@ModelAttribute("date") Date date, Errors errors, HttpServletResponse response) {
+		String view = listForInstance(model, jobName, jobInstanceId, date, errors);
+		if (errors.hasErrors()) {
+			response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+		}
+		return view;
+	}
+
 	@RequestMapping(value = "/jobs/{jobName}/{jobInstanceId}/executions", method = RequestMethod.POST)
 	public String restart(Model model, @PathVariable String jobName, @PathVariable long jobInstanceId,
-			@ModelAttribute("date") Date date, Errors errors) {
+			@ModelAttribute("date") Date date, Errors errors, HttpServletResponse response) {
 
 		try {
 
 			Collection<JobExecution> jobExecutions = jobService.getJobExecutionsForJobInstance(jobName, jobInstanceId);
+			if (jobExecutions.isEmpty()) {
+				errors.reject("no.such.job.instance", new Object[] { jobInstanceId },
+						"There is no such job instance with an execution (" + jobInstanceId + ")");
+				response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+				return "jobs/execution";
+			}
 			model.addAttribute(new JobInfo(jobName, jobExecutions.size() + 1));
 			JobExecution jobExecution = jobExecutions.iterator().next();
 			model.addAttribute(new JobExecutionInfo(jobExecution, timeZone));
@@ -253,7 +271,7 @@ public class JobExecutionController {
 						"The job instance is already complete for (" + jobName
 						+ "). Use different job parameters to launch it again.");
 			}
-			catch (JobParametersInvalidException e) {
+			catch (InvalidJobParametersException e) {
 				errors.reject("job.parameters.invalid", new Object[] { jobName },
 						"The job parameters are invalid according to the job (" + jobName + ")");
 			}
@@ -314,7 +332,7 @@ public class JobExecutionController {
 
 	}
 
-	@RequestMapping(value = "/jobs/executions/{jobExecutionId}", method = RequestMethod.GET)
+	@RequestMapping(value = {"/jobs/executions/{jobExecutionId}", "/jobs/executions/{jobExecutionId}.json"}, method = RequestMethod.GET)
 	public String detail(Model model, @PathVariable Long jobExecutionId, @ModelAttribute("date") Date date,
 			Errors errors) {
 

@@ -15,12 +15,9 @@
  */
 package org.springframework.batch.admin.integration;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.springframework.batch.admin.service.JobService;
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.batch.core.launch.NoSuchJobException;
 import org.springframework.batch.integration.launch.JobLaunchRequest;
 import org.springframework.beans.factory.InitializingBean;
@@ -51,21 +48,8 @@ public class LastJobParametersJobLaunchRequestEnhancer implements InitializingBe
 	@Transformer
 	public JobLaunchRequest adapt(JobLaunchRequest request) throws NoSuchJobException {
 
-		Map<String, JobParameter> jobParameters = request.getJobParameters().getParameters();
-		Map<String, JobParameter> oldParameters = jobService.getLastJobParameters(request.getJob().getName())
-				.getParameters();
-
-		Map<String, JobParameter> map = new HashMap<String, JobParameter>();
-
-		for (String key : oldParameters.keySet()) {
-			map.put(key, oldParameters.get(key));
-		}
-		for (String key : jobParameters.keySet()) {
-			map.put(key, jobParameters.get(key));
-		}
-
-		return new JobLaunchRequest(request.getJob(), new JobParameters(map));
-
+		JobParameters parameters = new JobParametersBuilder(jobService.getLastJobParameters(request.getJob().getName()))
+				.addJobParameters(request.getJobParameters()).toJobParameters();
+		return new JobLaunchRequest(request.getJob(), parameters);
 	}
-
 }

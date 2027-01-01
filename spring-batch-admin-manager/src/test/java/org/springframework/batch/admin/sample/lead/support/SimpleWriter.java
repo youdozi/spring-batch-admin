@@ -18,7 +18,7 @@ package org.springframework.batch.admin.sample.lead.support;
 import java.util.List;
 
 import org.springframework.batch.admin.sample.lead.Lead;
-import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.infrastructure.item.ItemWriter;
 
 /**
  * A writer for a list of leads.
@@ -37,7 +37,7 @@ public class SimpleWriter implements ItemWriter<Lead> {
 	 * 
 	 * @see ItemWriter#write(List)
 	 */
-	public void write(List<? extends Lead> items) throws Exception {
+	public void write(org.springframework.batch.infrastructure.item.Chunk<? extends Lead> items) throws Exception {
 		for (Lead value : items) {
 			String sales = value.getSalesRep();
 			if (sales != null && !sales.equals("Nobody")) {

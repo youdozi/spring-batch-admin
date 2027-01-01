@@ -15,15 +15,15 @@
  */
 package org.springframework.batch.admin.domain;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
-import org.springframework.hateoas.ResourceSupport;
+import org.springframework.hateoas.RepresentationModel;
 
 /**
  * @author Michael Minella
  */
 @XmlRootElement
-public class FileInfoResource extends ResourceSupport {
+public class FileInfoResource extends RepresentationModel<FileInfoResource> {
 
 	private String timestamp;
 

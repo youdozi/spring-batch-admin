@@ -37,9 +37,9 @@ import org.junit.runner.RunWith;
 import org.springframework.batch.admin.service.FileInfo;
 import org.springframework.batch.admin.service.FileService;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ContextConfiguration;
@@ -62,18 +62,16 @@ public class BatchFilesControllerIntegrationTests extends AbstractControllerInte
 
 	@Before
 	public void before() throws Exception {
-		Date startTime = new Date();
-		Date endTime = new Date();
-		JobExecution execution = new JobExecution(3L,
-				new JobParametersBuilder().addString("foo", "bar").addLong("foo2", 0L).toJobParameters());
+		java.time.LocalDateTime startTime = java.time.LocalDateTime.now();
+		java.time.LocalDateTime endTime = java.time.LocalDateTime.now();
+		JobExecution execution = new JobExecution(3L, new org.springframework.batch.core.job.JobInstance(1L, "job1"), new JobParametersBuilder().addString("foo", "bar").addLong("foo2", 0L).toJobParameters());
 		execution.setExitStatus(ExitStatus.COMPLETED);
 		execution.setStartTime(startTime);
 		execution.setEndTime(endTime);
-		execution.setLastUpdated(new Date());
+		execution.setLastUpdated(java.time.LocalDateTime.now());
 
-		StepExecution stepExecution = new StepExecution("s1", execution);
-		stepExecution.setLastUpdated(new Date());
-		stepExecution.setId(1l);
+		StepExecution stepExecution = new StepExecution(1l, "s1", execution);
+		stepExecution.setLastUpdated(java.time.LocalDateTime.now());
 		execution.addStepExecutions(Collections.singletonList(stepExecution));
 	}
 
@@ -88,10 +86,10 @@ public class BatchFilesControllerIntegrationTests extends AbstractControllerInte
 
 		mockMvc.perform(
 				get("/batch/files").param("page", "0").param("size", "10").accept(MediaType.APPLICATION_JSON)).andDo(print()).andExpect(status().isOk())
-				.andExpect(jsonPath("$.pagedResources.content.[*].timestamp", contains("sometimestamp", "anothertimestamp", "lasttimestamp")))
-				.andExpect(jsonPath("$.pagedResources.content.[*].path", contains("foo.txt", "bar/foo.txt", "bar/baz.txt")))
-				.andExpect(jsonPath("$.pagedResources.content.[*].shortPath", contains("foo.txt", "bar/foo.txt", "bar/baz.txt")))
-				.andExpect(jsonPath("$.pagedResources.content.[*].local", contains(true, false, true)));
+				.andExpect(jsonPath("$.content[*].timestamp", contains("sometimestamp", "anothertimestamp", "lasttimestamp")))
+				.andExpect(jsonPath("$.content[*].path", contains("foo.txt", "bar/foo.txt", "bar/baz.txt")))
+				.andExpect(jsonPath("$.content[*].shortPath", contains("foo.txt", "bar/foo.txt", "bar/baz.txt")))
+				.andExpect(jsonPath("$.content[*].local", contains(true, false, true)));
 	}
 
 	@Test
@@ -100,6 +98,6 @@ public class BatchFilesControllerIntegrationTests extends AbstractControllerInte
 
 		mockMvc.perform(
 				delete("/batch/files").param("pattern", "pattern").accept(MediaType.APPLICATION_JSON)).andDo(print()).andExpect(status().isOk())
-				.andExpect(jsonPath("$.fileInfoResource.deleteCount", equalTo(3)));
+				.andExpect(jsonPath("$.deleteCount", equalTo(3)));
 	}
 }

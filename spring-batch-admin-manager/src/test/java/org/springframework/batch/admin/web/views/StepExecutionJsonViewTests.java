@@ -28,7 +28,7 @@ import org.junit.runner.RunWith;
 import org.springframework.batch.admin.web.JsonWrapper;
 import org.springframework.batch.admin.domain.StepExecutionInfo;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.test.MetaDataInstanceFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -77,9 +77,9 @@ public class StepExecutionJsonViewTests extends AbstractManagerViewTests {
 		JsonWrapper wrapper = new JsonWrapper(content);
 		assertEquals(0, wrapper.get("stepExecution.commitCount"));
 		assertEquals("http://localhost:8080/springsource/jobs/executions/123.json", wrapper.get("jobExecution.resource"));
-		assertEquals(stepExecution.getId(), wrapper.get("stepExecution.id", Long.class));
+		assertEquals(stepExecution.getId(), wrapper.get("stepExecution.id", Long.class).longValue());
 		assertEquals(stepExecution.getJobExecution().getStatus().toString(), wrapper.get("jobExecution.status"));
-		assertEquals(stepExecution.getJobExecutionId(), wrapper.get("jobExecution.id", Long.class));
+		assertEquals(stepExecution.getJobExecutionId(), wrapper.get("jobExecution.id", Long.class).longValue());
 	}
 
 }

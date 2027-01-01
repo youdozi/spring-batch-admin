@@ -23,10 +23,10 @@ import java.util.TimeZone;
 
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.test.util.JsonPathExpectationsHelper;
 
 /**
@@ -38,38 +38,38 @@ public class JobInstanceInfoResourceSerializationTests extends AbstractSerializa
 		new JsonPathExpectationsHelper("$.instanceId").assertValue(json, 1);
 		new JsonPathExpectationsHelper("$.jobName").assertValue(json, "job1");
 
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].abandonable").assertValue(json, false);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].createDate").assertValue(json, "1969-12-31T18:00:00.000-06:00");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].endTime").assertValue(json, "1969-12-31T18:00:02.000-06:00");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].executionId").assertValue(json, 2);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].exitStatus.exitCode").assertValue(json, "COMPLETE");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].exitStatus.exitDescription").assertValue(json, "Exit Description");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].exitStatus.running").assertValue(json, false);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].jobConfigurationName").assertValue(json, "configName.xml");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].jobId").assertValue(json, 1);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].jobParameters.parameters['foo'].identifying").assertValue(json, true);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].jobParameters.parameters['foo'].type").assertValue(json, "STRING");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].jobParameters.parameters['foo'].value").assertValue(json, "bar");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].lastUpdated").assertValue(json, "1969-12-31T18:00:03.000-06:00");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].name").assertValue(json, "job1");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].restartable").assertValue(json, false);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].startTime").assertValue(json, "1969-12-31T18:00:01.000-06:00");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutionCount").assertValue(json, 1);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stoppable").assertValue(json, false);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].timeZone[1]").assertValue(json, "America/Chicago");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].version").assertValue(json, 1);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].abandonable").assertValue(json, false);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].createDate").assertValue(json, "1969-12-31T18:00:00.000-06:00");
+		new JsonPathExpectationsHelper("$.jobExecutions[0].endTime").assertValue(json, "1969-12-31T18:00:02.000-06:00");
+		new JsonPathExpectationsHelper("$.jobExecutions[0].executionId").assertValue(json, 2);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].exitStatus.exitCode").assertValue(json, "COMPLETE");
+		new JsonPathExpectationsHelper("$.jobExecutions[0].exitStatus.exitDescription").assertValue(json, "Exit Description");
+		new JsonPathExpectationsHelper("$.jobExecutions[0].exitStatus.running").assertValue(json, false);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].jobConfigurationName").assertValue(json, (Object) null);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].jobId").assertValue(json, 1);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].jobParameters.parameters[?(@.name == 'foo')].identifying").assertValue(json, true);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].jobParameters.parameters[?(@.name == 'foo')].type").assertValue(json, "java.lang.String");
+		new JsonPathExpectationsHelper("$.jobExecutions[0].jobParameters.parameters[?(@.name == 'foo')].value").assertValue(json, "bar");
+		new JsonPathExpectationsHelper("$.jobExecutions[0].lastUpdated").assertValue(json, "1969-12-31T18:00:03.000-06:00");
+		new JsonPathExpectationsHelper("$.jobExecutions[0].name").assertValue(json, "job1");
+		new JsonPathExpectationsHelper("$.jobExecutions[0].restartable").assertValue(json, false);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].startTime").assertValue(json, "1969-12-31T18:00:01.000-06:00");
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutionCount").assertValue(json, 1);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stoppable").assertValue(json, false);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].timeZone").assertValue(json, "America/Chicago");
+		new JsonPathExpectationsHelper("$.jobExecutions[0].version").assertValue(json, 1);
 
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutions[1].[0].commitCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutions[1].[0].filterCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutions[1].[0].executionId").assertValue(json, 3);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutions[1].[0].processSkipCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutions[1].[0].readCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutions[1].[0].readSkipCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutions[1].[0].rollbackCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutions[1].[0].stepName").assertValue(json, "step1");
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutions[1].[0].terminateOnly").assertValue(json, false);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutions[1].[0].writeCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.jobExecutions[1].[0].stepExecutions[1].[0].writeSkipCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutions[0].commitCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutions[0].filterCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutions[0].executionId").assertValue(json, 3);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutions[0].processSkipCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutions[0].readCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutions[0].readSkipCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutions[0].rollbackCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutions[0].stepName").assertValue(json, "step1");
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutions[0].terminateOnly").assertValue(json, false);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutions[0].writeCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.jobExecutions[0].stepExecutions[0].writeSkipCount").assertValue(json, 0);
 	}
 
 	@Override
@@ -77,7 +77,7 @@ public class JobInstanceInfoResourceSerializationTests extends AbstractSerializa
 		assertEquals(1l, jobInstanceInfoResource.getInstanceId());
 		assertEquals("job1", jobInstanceInfoResource.getJobName());
 		assertEquals(1, jobInstanceInfoResource.getJobExecutions().size());
-		assertEquals("{foo=bar}", jobInstanceInfoResource.getJobExecutions().get(0).getJobParameters().toString());
+		assertEquals("bar", jobInstanceInfoResource.getJobExecutions().get(0).getJobParameters().getString("foo"));
 		assertEquals("job1", jobInstanceInfoResource.getJobExecutions().get(0).getName());
 		assertEquals("1969-12-31T18:00:01.000-06:00", jobInstanceInfoResource.getJobExecutions().get(0).getStartTime());
 		assertEquals(2l, (long) jobInstanceInfoResource.getJobExecutions().get(0).getExecutionId());
@@ -88,16 +88,16 @@ public class JobInstanceInfoResourceSerializationTests extends AbstractSerializa
 	@Override
 	public JobInstanceInfoResource getSerializationValue() {
 		JobInstance jobInstance = new JobInstance(1l, "job1");
-		JobExecution jobExecution = new JobExecution(jobInstance, 2l, new JobParametersBuilder().addString("foo", "bar").toJobParameters(), "configName.xml");
+		JobExecution jobExecution = new JobExecution(2l, jobInstance, new JobParametersBuilder().addString("foo", "bar").toJobParameters());
 		jobExecution.setExitStatus(new ExitStatus("COMPLETE", "Exit Description"));
-		jobExecution.setCreateTime(new Date(0));
-		jobExecution.setStartTime(new Date(1000));
-		jobExecution.setEndTime(new Date(2000));
-		jobExecution.setLastUpdated(new Date(3000));
+		jobExecution.setCreateTime(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(0), java.time.ZoneId.systemDefault()));
+		jobExecution.setStartTime(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(1000), java.time.ZoneId.systemDefault()));
+		jobExecution.setEndTime(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(2000), java.time.ZoneId.systemDefault()));
+		jobExecution.setLastUpdated(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(3000), java.time.ZoneId.systemDefault()));
 		jobExecution.setStatus(BatchStatus.COMPLETED);
 		jobExecution.setVersion(1);
-		StepExecution stepExecution = new StepExecution("step1", jobExecution, 3l);
-		stepExecution.setLastUpdated(new Date(5000));
+		StepExecution stepExecution = new StepExecution(3l, "step1", jobExecution);
+		stepExecution.setLastUpdated(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(5000), java.time.ZoneId.systemDefault()));
 		jobExecution.addStepExecutions(Arrays.asList(stepExecution));
 		JobExecutionInfoResource jobExecutionInfoResource = new JobExecutionInfoResource(jobExecution, TimeZone.getTimeZone("America/Chicago"));
 		jobExecutionInfoResource.setStepExecutions(Arrays.asList(new StepExecutionInfoResource(stepExecution, TimeZone.getTimeZone("America/Chicago"))));

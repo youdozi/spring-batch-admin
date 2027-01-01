@@ -86,4 +86,61 @@ them as tasks.  Tasks are nothing more than a microservice that has an expected 
 all batch jobs do).  In the Spring Batch Admin use cases, think of them as a separate JVM
 that will shut down once your job is complete.
 
+## Spring Boot 4
 
+The Boot sample uses JDK 21, Spring Boot 4.2.1 and its managed Spring Batch 6.1.1.
+Build and run the complete test suite with `mvn clean verify` using Maven 3.9 or later.
+
+Copy `spring-batch-admin-sample/target/spring-batch-admin-sample-2.0.0.BUILD-SNAPSHOT.jar`
+outside the Maven build directory before running it. Start the copy with
+`java -jar /path/to/copy.jar --batch.files.upload-dir=/path/to/private-directory`.
+The sample binds to loopback by default and uses an embedded in-memory H2
+repository. Open `http://127.0.0.1:8080/jobs` and sign in as `user` with the
+generated development password from the startup log. Launch `restartExample`
+with `probe=example`, open its failed execution, and select Restart. Both
+executions should appear on the same instance history. Keep CSRF protection
+enabled for browser and API mutations. When integrating the library into an
+existing application, expose `@EnableBatchAdmin` only in an authenticated
+administrative web context and configure an application-private file directory.
+
+### Batch metadata
+
+Use a fresh Batch 6 JDBC schema for a new installation. Before connecting to
+an existing database, back it up and validate the complete upgrade path from
+its actual Batch schema version on a copy. Batch 3 stores parameters in typed
+columns such as `TYPE_CD` and `KEY_NAME`. Batch 6 uses `PARAMETER_NAME`,
+`PARAMETER_TYPE` and `PARAMETER_VALUE` and has additional timestamp and sequence
+changes. Existing serialized execution contexts also require a serializer and
+data compatibility plan before restarting historical executions. Follow the
+[Batch 5](https://github.com/spring-projects/spring-batch/wiki/Spring-Batch-5.0-Migration-Guide)
+and [Batch 6](https://github.com/spring-projects/spring-batch/wiki/Spring-Batch-6.0-Migration-Guide)
+migration guides for the relevant database. The sample initializes only
+embedded schemas. For an external repository, align the Batch table prefix and
+supply Admin with the same JDBC data source as the job repository.
+
+### Compatibility
+
+`@EnableBatchAdmin` imports the Admin web configuration and uses the host
+`JobRepository` and `JobOperator`. JVM jobs registered as Spring beans are
+available to launch. HTTP routes under `/jobs` and `/batch` remain the primary
+UI and REST entry points. The Boot JSON mapper exposes typed parameters as
+records, HATEOAS links and page metadata use their current representation, and
+the former JSR-352 configuration-name field has no value for Batch 6 jobs.
+Restart uses the stored identifying parameters for the selected execution.
+The sample runs jobs synchronously with its default operator; hosts can
+configure their own Batch task executor.
+
+The legacy sample WAR and its separate servlet/root XML contexts are retired.
+Run the executable Boot sample or import `@EnableBatchAdmin` in a Boot web
+application. JSR-352 jobs must be rewritten as Spring Batch jobs and registered
+as Spring beans. The configuration upload routes `/configuration` and
+`/job-configuration` return HTTP 410 in the Admin web context. Deploy job
+configuration as part of the application.
+
+HTTP Invoker remote steps are retired. Migrate those jobs to a supported
+Spring Batch remote partitioning or messaging configuration before moving them
+to this version. The Boot annotation does not automatically import the legacy
+JMX or Spring Integration graphs. Existing users can explicitly configure
+`BatchMBeanExporter` with the current JobService, or wire an Integration
+`JobLaunchingMessageHandler` to their Batch 6 JobOperator. The old dynamic
+configuration loader is outside the supported web entry point.

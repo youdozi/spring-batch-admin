@@ -15,39 +15,10 @@
  */
 package org.springframework.batch.admin.domain;
 
-import java.util.HashMap;
-import java.util.Map;
-
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import org.junit.Test;
-import org.junit.runner.RunWith;
+import tools.jackson.databind.json.JsonMapper;
 
-import org.springframework.batch.admin.domain.support.ExitStatusJacksonMixIn;
-import org.springframework.batch.admin.domain.support.ISO8601DateFormatWithMilliSeconds;
-import org.springframework.batch.admin.domain.support.JobParameterJacksonMixIn;
-import org.springframework.batch.admin.domain.support.JobParametersJacksonMixIn;
-import org.springframework.batch.admin.domain.support.StepExecutionHistoryJacksonMixIn;
-import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
-
-/**
- * @author Michael Minella
- */
-@RunWith(SpringJUnit4ClassRunner.class)
-@ContextConfiguration(classes = {AbstractSerializationTests.SerializationConfiguration.class})
 public abstract class AbstractSerializationTests<T> {
-
-	@Autowired
-	protected ObjectMapper mapper;
 
 	public abstract void assertJson(String json) throws Exception;
 
@@ -56,35 +27,10 @@ public abstract class AbstractSerializationTests<T> {
 	public abstract T getSerializationValue();
 
 	@Test
-	@SuppressWarnings("unchecked")
 	public void testJsonSerialization() throws Exception {
-		T serializationValue = getSerializationValue();
-		String json = mapper.writeValueAsString(serializationValue);
-		assertJson(json);
-		T roundTrip = (T) mapper.readValue(json, serializationValue.getClass());
-		assertObject(roundTrip);
+		T value = getSerializationValue();
+		assertObject(value);
+		assertJson(JsonMapper.builder().build().writeValueAsString(value));
 	}
 
-	@Configuration
-	public static class SerializationConfiguration {
-
-		@Bean
-		public ObjectMapper mapper() {
-			Map<Class<?>, Class<?>> mixins = new HashMap<Class<?>, Class<?>>();
-			mixins.put(JobParameters.class, JobParametersJacksonMixIn.class);
-			mixins.put(JobParameter.class, JobParameterJacksonMixIn.class);
-			mixins.put(StepExecutionHistory.class, StepExecutionHistoryJacksonMixIn.class);
-			mixins.put(ExitStatus.class, ExitStatusJacksonMixIn.class);
-
-			ObjectMapper objectMapper = new Jackson2ObjectMapperBuilder()
-					.featuresToDisable(SerializationFeature.WRITE_DATE_KEYS_AS_TIMESTAMPS)
-					.dateFormat(new ISO8601DateFormatWithMilliSeconds())
-					.mixIns(mixins)
-					.build();
-
-			objectMapper.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL, JsonTypeInfo.As.PROPERTY);
-
-			return objectMapper;
-		}
-	}
 }

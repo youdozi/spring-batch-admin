@@ -9,9 +9,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParametersBuilder;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -78,7 +78,7 @@ public class LocalFileServiceJobIntegrationTests {
 		Resource file = service.getResource(info.getPath());
 		assertTrue(file.exists());
 		service.publish(info);
-		assertEquals(BatchStatus.COMPLETED, jobExecution.getStatus());
+		assertEquals(jobExecution.getAllFailureExceptions().toString(), BatchStatus.COMPLETED, jobExecution.getStatus());
 		Thread.sleep(1000L);
 	}
 	
@@ -86,7 +86,7 @@ public class LocalFileServiceJobIntegrationTests {
 	public void testResourceConverter() throws Exception {
 		FileInfo info = service.createFile("foo/crap");
 		JobExecution jobExecution = jobLauncher.run(job, new JobParametersBuilder().addString("input.file", "files://"+info.getPath()).toJobParameters());
-		assertEquals(BatchStatus.COMPLETED, jobExecution.getStatus());
+		assertEquals(jobExecution.getAllFailureExceptions().toString(), BatchStatus.COMPLETED, jobExecution.getStatus());
 	}
 
 }

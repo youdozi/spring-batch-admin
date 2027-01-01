@@ -21,7 +21,7 @@ import java.util.Date;
 
 import org.junit.Test;
 import org.springframework.batch.admin.domain.StepExecutionHistory;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.test.MetaDataInstanceFactory;
 
 public class StepExecutionHistoryTests {
@@ -37,7 +37,7 @@ public class StepExecutionHistoryTests {
 	public void testGetDurationWithRunningExecution() {
 		assertEquals(0, history.getCount());
 		StepExecution stepExecution = MetaDataInstanceFactory.createStepExecution();
-		stepExecution.setStartTime(new Date(System.currentTimeMillis()-1000));
+		stepExecution.setStartTime(java.time.Instant.ofEpochMilli(System.currentTimeMillis()-1000).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime());
 		history.append(stepExecution);
 		assertEquals("Incomplete history should have no duration: "+history.getDuration(), 0, history.getDuration().getMean(), 0.01);
 	}
@@ -53,7 +53,8 @@ public class StepExecutionHistoryTests {
 	public void testGetCountWithCompletedExecution() {
 		assertEquals(0, history.getCount());
 		StepExecution stepExecution = MetaDataInstanceFactory.createStepExecution();
-		stepExecution.setEndTime(new Date());
+		stepExecution.setStartTime(java.time.LocalDateTime.now().minusSeconds(1));
+		stepExecution.setEndTime(java.time.LocalDateTime.now());
 		history.append(stepExecution);
 		assertEquals(1, history.getCount());
 	}

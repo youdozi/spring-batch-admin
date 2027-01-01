@@ -17,6 +17,7 @@
 
 		<#assign executions_url><@spring.url relativeUrl="${servletPath}/jobs/executions"/></#assign>
 		<form action="${executions_url}" method="POST">
+		<#if _csrf??><input type="hidden" name="${_csrf.parameterName?html}" value="${_csrf.token?html}" /></#if>
 			<#if stoppedCount??>
 				<p>Stopped ${stoppedCount} Job executions.  <#if stoppedCount gt 0>You may need to wait 
 				for them to respond to the signal.</#if></p>

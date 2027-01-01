@@ -25,7 +25,7 @@ import java.util.TimeZone;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.batch.admin.domain.JobExecutionInfo;
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.test.MetaDataInstanceFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -48,7 +48,7 @@ public class JobExecutionsRssViewTests extends AbstractManagerViewTests {
 	@Test
 	public void testLaunchedJobExecutions() throws Exception {
 		JobExecution jobExecution = MetaDataInstanceFactory.createJobExecution();
-		jobExecution.setEndTime(new Date());
+		jobExecution.setEndTime(java.time.LocalDateTime.now());
 		model.put("baseUrl", "http://localhost:8080/springsource");
 		model.put("jobExecutions", Arrays.asList(new JobExecutionInfo(jobExecution, TimeZone.getTimeZone("GMT"))));
 		model.put("currentTime", new Date());
@@ -64,7 +64,7 @@ public class JobExecutionsRssViewTests extends AbstractManagerViewTests {
 	public void testUnfinishedJobExecutions() throws Exception {
 		JobExecution jobExecution1 = MetaDataInstanceFactory.createJobExecution();
 		JobExecution jobExecution2 = MetaDataInstanceFactory.createJobExecution(13L);
-		jobExecution2.setEndTime(new Date());
+		jobExecution2.setEndTime(java.time.LocalDateTime.now());
 		model.put("baseUrl", "http://localhost:8080/springsource");
 		model.put("jobExecutions", Arrays.asList(new JobExecutionInfo(jobExecution1,
 				TimeZone.getTimeZone("GMT")), new JobExecutionInfo(jobExecution2,

@@ -15,9 +15,9 @@
  */
 package org.springframework.batch.admin.integration;
 
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobParameter;
-import org.springframework.batch.core.JobParameters;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.parameters.JobParameter;
+import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.batch.core.configuration.JobLocator;
 import org.springframework.batch.core.converter.DefaultJobParametersConverter;
 import org.springframework.batch.core.converter.JobParametersConverter;
@@ -49,6 +49,10 @@ import org.springframework.util.StringUtils;
 public class StringToJobLaunchRequestAdapter implements InitializingBean {
 
 	private JobLocator jobLocator;
+
+	public void setJobRegistry(org.springframework.batch.core.configuration.JobRegistry registry) {
+		this.jobLocator = registry::getJob;
+	}
 
 	private JobParametersConverter converter = new DefaultJobParametersConverter();
 

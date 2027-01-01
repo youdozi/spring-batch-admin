@@ -1,4 +1,5 @@
 <#import "/spring.ftl" as spring />
+<#if stepExecutionInfo??>
 <#assign url><@spring.url relativeUrl="${servletPath}/jobs/executions/${stepExecutionInfo.jobExecutionId?c}/steps/${stepExecutionInfo.id?c}/progress"/></#assign>
 "stepExecution" : { 
     "id" : "${stepExecutionInfo.stepExecution.id?c}",
@@ -24,3 +25,4 @@
     "resource" : "${baseUrl}${url}"<#if stepExecutionInfo.stepExecution.jobExecution??>,
     "status" : "${stepExecutionInfo.stepExecution.jobExecution.status}"</#if>
   }
+</#if>

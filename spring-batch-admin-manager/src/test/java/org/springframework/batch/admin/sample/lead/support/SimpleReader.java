@@ -18,9 +18,9 @@ package org.springframework.batch.admin.sample.lead.support;
 import org.springframework.batch.admin.sample.lead.Client;
 import org.springframework.batch.admin.sample.lead.Lead;
 import org.springframework.batch.admin.sample.lead.Product;
-import org.springframework.batch.item.ItemReader;
-import org.springframework.batch.item.ParseException;
-import org.springframework.batch.item.UnexpectedInputException;
+import org.springframework.batch.infrastructure.item.ItemReader;
+import org.springframework.batch.infrastructure.item.ParseException;
+import org.springframework.batch.infrastructure.item.UnexpectedInputException;
 
 /**
  * A dummy reader for testing purposes.

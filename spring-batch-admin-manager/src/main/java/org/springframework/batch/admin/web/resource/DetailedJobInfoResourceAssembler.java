@@ -21,7 +21,7 @@ import org.springframework.batch.admin.domain.DetailedJobInfoResource;
 import org.springframework.batch.admin.domain.JobExecutionInfo;
 import org.springframework.batch.admin.domain.JobExecutionInfoResource;
 import org.springframework.batch.admin.web.BatchJobsController;
-import org.springframework.hateoas.mvc.ResourceAssemblerSupport;
+import org.springframework.hateoas.server.mvc.RepresentationModelAssemblerSupport;
 
 
 /**
@@ -30,7 +30,7 @@ import org.springframework.hateoas.mvc.ResourceAssemblerSupport;
  * @author Ilayaperumal Gopinathan
  */
 public class DetailedJobInfoResourceAssembler extends
-		ResourceAssemblerSupport<DetailedJobInfo, DetailedJobInfoResource> {
+		RepresentationModelAssemblerSupport<DetailedJobInfo, DetailedJobInfoResource> {
 
 	private JobExecutionInfoResourceAssembler jobExecutionInfoResourceAssembler = new JobExecutionInfoResourceAssembler();
 
@@ -39,18 +39,18 @@ public class DetailedJobInfoResourceAssembler extends
 	}
 
 	@Override
-	public DetailedJobInfoResource toResource(DetailedJobInfo entity) {
-		return createResourceWithId(entity.getName(), entity);
+	public DetailedJobInfoResource toModel(DetailedJobInfo entity) {
+		return createModelWithId(entity.getName(), entity);
 	}
 
 	@Override
-	protected DetailedJobInfoResource instantiateResource(DetailedJobInfo entity) {
+	protected DetailedJobInfoResource instantiateModel(DetailedJobInfo entity) {
 		JobExecutionInfoResource jobExecutionInfoResource;
 		if (entity.getLastExecutionInfo() != null) {
 			JobExecutionInfo jobExecutionInfo = new JobExecutionInfo(
 					entity.getLastExecutionInfo().getJobExecution(),
 					entity.getLastExecutionInfo().getTimeZone());
-			jobExecutionInfoResource = jobExecutionInfoResourceAssembler.instantiateResource(jobExecutionInfo);
+			jobExecutionInfoResource = jobExecutionInfoResourceAssembler.instantiateModel(jobExecutionInfo);
 		}
 		else {
 			jobExecutionInfoResource = null;

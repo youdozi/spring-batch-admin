@@ -21,9 +21,9 @@ import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.support.RequestContextUtils;
 import org.springframework.web.servlet.view.freemarker.FreeMarkerView;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 
 /**
@@ -67,6 +67,11 @@ public class AjaxFreeMarkerView extends FreeMarkerView {
 
 	protected void renderMergedTemplateModel(Map<String, Object> model, HttpServletRequest request,
 			HttpServletResponse response) throws Exception {
+
+		Object csrfToken = request.getAttribute("_csrf");
+		if (csrfToken != null) {
+			model.put("_csrf", csrfToken);
+		}
 
 		if (isAjaxRequest(request, response)) {
 

@@ -25,11 +25,11 @@ import org.springframework.batch.admin.domain.StepExecutionInfoResource;
 import org.springframework.batch.admin.domain.StepExecutionProgressInfo;
 import org.springframework.batch.admin.domain.StepExecutionProgressInfoResource;
 import org.springframework.batch.admin.service.NoSuchStepExecutionException;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.launch.NoSuchJobExecutionException;
-import org.springframework.hateoas.ExposesResourceFor;
+import org.springframework.hateoas.server.ExposesResourceFor;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -43,7 +43,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
  * @author Ilayaperumal Gopinathan
  * @since 2.0
  */
-@Controller
+@RestController
 @RequestMapping("/batch/executions/{jobExecutionId}/steps")
 @ExposesResourceFor(StepExecutionInfoResource.class)
 public class BatchStepExecutionsController extends AbstractBatchJobsController {
@@ -72,8 +72,8 @@ public class BatchStepExecutionsController extends AbstractBatchJobsController {
 
 		for (StepExecution stepExecution : stepExecutions) {
 			// Band-Aid to prevent Hateos crash - see XD-1206
-			if (stepExecution.getId() != null) {
-				result.add(stepExecutionInfoResourceAssembler.toResource(new StepExecutionInfo(stepExecution, timeZone)));
+			if (stepExecution.getId() >= 0) {
+				result.add(stepExecutionInfoResourceAssembler.toModel(new StepExecutionInfo(stepExecution, timeZone)));
 			}
 		}
 
@@ -95,7 +95,7 @@ public class BatchStepExecutionsController extends AbstractBatchJobsController {
 			@PathVariable long stepExecutionId) throws NoSuchStepExecutionException, NoSuchJobExecutionException {
 		try {
 			StepExecution stepExecution = jobService.getStepExecution(jobExecutionId, stepExecutionId);
-			return this.stepExecutionInfoResourceAssembler.toResource(new StepExecutionInfo(stepExecution,
+			return this.stepExecutionInfoResourceAssembler.toModel(new StepExecutionInfo(stepExecution,
 					this.timeZone));
 		}
 		catch (org.springframework.batch.admin.service.NoSuchStepExecutionException e) {
@@ -128,7 +128,7 @@ public class BatchStepExecutionsController extends AbstractBatchJobsController {
 			}
 			String jobName = stepExecution.getJobExecution().getJobInstance().getJobName();
 			StepExecutionHistory stepExecutionHistory = computeHistory(jobName, stepName);
-			return progressInfoResourceAssembler.toResource(new StepExecutionProgressInfo(stepExecution,
+			return progressInfoResourceAssembler.toModel(new StepExecutionProgressInfo(stepExecution,
 					stepExecutionHistory, timeZone));
 		}
 		catch (org.springframework.batch.admin.service.NoSuchStepExecutionException e) {
@@ -147,6 +147,15 @@ public class BatchStepExecutionsController extends AbstractBatchJobsController {
 	 * @return the step execution history for the given step
 	 */
 	private StepExecutionHistory computeHistory(String jobName, String stepName) {
+		try {
+			return readHistory(jobName, stepName);
+		}
+		catch (org.springframework.batch.core.step.NoSuchStepException ex) {
+			return new StepExecutionHistory(stepName);
+		}
+	}
+
+	private StepExecutionHistory readHistory(String jobName, String stepName) throws org.springframework.batch.core.step.NoSuchStepException {
 		int total = jobService.countStepExecutionsForStep(jobName, stepName);
 		StepExecutionHistory stepExecutionHistory = new StepExecutionHistory(stepName);
 		for (int i = 0; i < total; i += 1000) {

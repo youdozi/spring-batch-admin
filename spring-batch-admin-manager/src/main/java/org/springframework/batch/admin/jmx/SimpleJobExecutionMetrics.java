@@ -18,10 +18,12 @@ package org.springframework.batch.admin.jmx;
 import java.util.Collection;
 import java.util.Date;
 
+import static org.springframework.batch.admin.domain.BatchDates.toDate;
+
 import org.springframework.batch.admin.domain.JobExecutionHistory;
 import org.springframework.batch.admin.service.JobService;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.launch.NoSuchJobException;
 import org.springframework.jmx.export.annotation.ManagedResource;
 
@@ -92,12 +94,12 @@ public class SimpleJobExecutionMetrics implements JobExecutionMetrics {
 
 	public Date getLatestStartTime() {
 		JobExecution jobExecution = getLatestJobExecution(jobName);
-		return jobExecution==null ? null : jobExecution.getStartTime();
+		return jobExecution==null ? null : toDate(jobExecution.getStartTime());
 	}
 
 	public Date getLatestEndTime() {
 		JobExecution jobExecution = getLatestJobExecution(jobName);
-		return jobExecution==null ? null : jobExecution.getEndTime();
+		return jobExecution==null ? null : toDate(jobExecution.getEndTime());
 	}
 
 	public String getLatestExitCode() {
@@ -148,7 +150,7 @@ public class SimpleJobExecutionMetrics implements JobExecutionMetrics {
 			long lastUpdated = 0L;
 			JobExecution result = null;
 			for (JobExecution jobExecution : jobExecutions) {
-				long updated = jobExecution.getCreateTime().getTime();
+				long updated = toDate(jobExecution.getCreateTime()).getTime();
 				if (updated > lastUpdated) {
 					result = jobExecution;
 					lastUpdated = updated;
@@ -171,7 +173,7 @@ public class SimpleJobExecutionMetrics implements JobExecutionMetrics {
 		if (!stepExecutions.isEmpty()) {
 			Date latest = new Date(0L);
 			for (StepExecution candidate : stepExecutions) {
-				Date stepDate = candidate.getEndTime();
+				Date stepDate = toDate(candidate.getEndTime());
 				stepDate = stepDate==null ? new Date() : stepDate;
 				if (stepDate.after(latest)) {
 					latest = stepDate;

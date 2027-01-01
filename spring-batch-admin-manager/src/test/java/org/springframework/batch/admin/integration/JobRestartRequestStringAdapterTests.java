@@ -30,11 +30,11 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
 import org.springframework.batch.core.configuration.support.MapJobRegistry;
 import org.springframework.batch.core.configuration.support.ReferenceJobFactory;
-import org.springframework.batch.core.explore.JobExplorer;
+import org.springframework.batch.core.repository.explore.JobExplorer;
 import org.springframework.batch.core.job.SimpleJob;
 import org.springframework.batch.core.launch.JobParametersNotFoundException;
 import org.springframework.batch.integration.launch.JobLaunchRequest;
@@ -55,8 +55,8 @@ public class JobRestartRequestStringAdapterTests {
 	@Before
 	public void init() throws Exception {
 		MockitoAnnotations.initMocks(this);
-		jobRegistry.register(new ReferenceJobFactory(new SimpleJob("foo")));
-		adapter.setJobLocator(jobRegistry);
+		jobRegistry.register(new SimpleJob("foo"));
+		adapter.setJobLocator(jobRegistry::getJob);
 		adapter.setJobExplorer(jobExplorer);
 	}
 
@@ -65,7 +65,7 @@ public class JobRestartRequestStringAdapterTests {
 
 		JobInstance jobInstance = MetaDataInstanceFactory.createJobInstance("foo", 11L);
 		JobExecution jobExecution = MetaDataInstanceFactory.createJobExecution("foo", 11L, 123L);
-		jobExecution.setEndTime(new Date());
+		jobExecution.setEndTime(java.time.LocalDateTime.now());
 		jobExecution.setStatus(BatchStatus.FAILED);
 
 		when(jobExplorer.getJobInstances("foo", 0, 100)).thenReturn(Arrays.asList(jobInstance));
@@ -73,7 +73,7 @@ public class JobRestartRequestStringAdapterTests {
 
 		JobLaunchRequest request = adapter.adapt("foo");
 		assertEquals("foo", request.getJob().getName());
-		assertEquals(0, request.getJobParameters().getParameters().size());
+		assertEquals(0, request.getJobParameters().parameters().size());
 	}
 
 	@Test
@@ -84,7 +84,7 @@ public class JobRestartRequestStringAdapterTests {
 
 		JobInstance jobInstance = MetaDataInstanceFactory.createJobInstance("foo", 11L);
 		JobExecution jobExecution = MetaDataInstanceFactory.createJobExecution("foo", 11L, 123L);
-		jobExecution.setEndTime(new Date());
+		jobExecution.setEndTime(java.time.LocalDateTime.now());
 		jobExecution.setStatus(BatchStatus.COMPLETED);
 
 		when(jobExplorer.getJobInstances("foo", 0, 100)).thenReturn(Arrays.asList(jobInstance));

@@ -30,7 +30,7 @@ import org.springframework.batch.admin.domain.JobExecutionInfo;
 import org.springframework.batch.admin.domain.JobInfo;
 import org.springframework.batch.admin.web.JobInstanceInfo;
 import org.springframework.batch.admin.web.JsonWrapper;
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.test.MetaDataInstanceFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -69,7 +69,7 @@ public class JobExecutionsJsonViewTests extends AbstractManagerViewTests {
 	public void testViewWithJobExecutionInfo() throws Exception {
 		JobExecution jobExecution1 = MetaDataInstanceFactory.createJobExecution();
 		JobExecution jobExecution2 = MetaDataInstanceFactory.createJobExecution(13L);
-		jobExecution2.setEndTime(new Date());
+		jobExecution2.setEndTime(java.time.LocalDateTime.now());
 		model.put("baseUrl", "http://localhost:8080/springsource");
 		model.put("jobExecutions", Arrays.asList(new JobExecutionInfo(jobExecution1, TimeZone.getTimeZone("GMT")),
 				new JobExecutionInfo(jobExecution2, TimeZone.getTimeZone("GMT"))));
@@ -85,7 +85,7 @@ public class JobExecutionsJsonViewTests extends AbstractManagerViewTests {
 	public void testViewWithPagination() throws Exception {
 		JobExecution jobExecution1 = MetaDataInstanceFactory.createJobExecution();
 		JobExecution jobExecution2 = MetaDataInstanceFactory.createJobExecution(13L);
-		jobExecution2.setEndTime(new Date());
+		jobExecution2.setEndTime(java.time.LocalDateTime.now());
 		model.put("baseUrl", "http://localhost:8080/springsource");
 		model.put("jobExecutions", Arrays.asList(new JobExecutionInfo(jobExecution1, TimeZone.getTimeZone("GMT")),
 				new JobExecutionInfo(jobExecution2, TimeZone.getTimeZone("GMT"))));
@@ -107,7 +107,7 @@ public class JobExecutionsJsonViewTests extends AbstractManagerViewTests {
 	public void testViewWithNoPagination() throws Exception {
 		JobExecution jobExecution1 = MetaDataInstanceFactory.createJobExecution();
 		JobExecution jobExecution2 = MetaDataInstanceFactory.createJobExecution(13L);
-		jobExecution2.setEndTime(new Date());
+		jobExecution2.setEndTime(java.time.LocalDateTime.now());
 		model.put("baseUrl", "http://localhost:8080/springsource");
 		model.put("jobExecutions", Arrays.asList(new JobExecutionInfo(jobExecution1, TimeZone.getTimeZone("GMT")),
 				new JobExecutionInfo(jobExecution2, TimeZone.getTimeZone("GMT"))));

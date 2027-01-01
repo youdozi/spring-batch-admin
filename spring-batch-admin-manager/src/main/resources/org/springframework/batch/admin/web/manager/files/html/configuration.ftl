@@ -7,6 +7,7 @@
 	</p>
 	<#assign url><@spring.url relativeUrl="${servletPath}/job-configuration"/></#assign>
 	<form id="registerFileForm" action="${url}" method="POST" enctype="multipart/form-data" encoding="multipart/form-data">
+	<#if _csrf??><input type="hidden" name="${_csrf.parameterName?html}" value="${_csrf.token?html}" /></#if>
 
 		<label for="fileXml">Job Configuration File</label><input id="fileXml" type="file" value="Upload" name="file" />
 		<input id="registerFile" type="submit" value="Upload" name="registerFile" />

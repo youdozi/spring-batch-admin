@@ -1,0 +1,66 @@
+name: Maven CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify with JDK 21
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build and test
+        run: |
+          git log -1 --format=%H
+          mvn --batch-mode --no-transfer-progress clean verify
+      - name: Summarize test reports
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from collections import defaultdict
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          columns = ("tests", "failures", "errors", "skipped")
+          modules = defaultdict(lambda: dict.fromkeys(columns, 0))
+          for report in sorted(Path(".").glob("*/target/surefire-reports/TEST-*.xml")):
+              suite = ElementTree.parse(report).getroot()
+              counts = modules[report.parts[0]]
+              for column in columns:
+                  counts[column] += int(suite.attrib[column])
+
+          def row(name, counts):
+              passed = counts["tests"] - sum(counts[key] for key in columns[1:])
+              return f"| {name} | {counts['tests']} | {passed} | {counts['failures']} | {counts['errors']} | {counts['skipped']} |"
+
+          totals = {column: sum(counts[column] for counts in modules.values()) for column in columns}
+          lines = [
+              "### Maven test results",
+              "| Module | Tests | Passed | Failures | Errors | Skipped |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |",
+              *(row(module, counts) for module, counts in modules.items()),
+              row("Total", totals),
+          ]
+          summary = "\n".join(lines)
+          print(summary)
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as output:
+              output.write(summary + "\n")
+
+          if not totals["tests"]:
+              raise SystemExit("No tests were reported by Maven Surefire")
+          PY

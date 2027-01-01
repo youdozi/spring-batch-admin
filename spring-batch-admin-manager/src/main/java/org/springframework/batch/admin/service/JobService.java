@@ -17,22 +17,22 @@ package org.springframework.batch.admin.service;
 
 import java.util.Collection;
 
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersIncrementer;
-import org.springframework.batch.core.JobParametersInvalidException;
-import org.springframework.batch.core.Step;
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersIncrementer;
+import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.launch.JobExecutionNotRunningException;
 import org.springframework.batch.core.launch.NoSuchJobException;
 import org.springframework.batch.core.launch.NoSuchJobExecutionException;
 import org.springframework.batch.core.launch.NoSuchJobInstanceException;
-import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.launch.JobInstanceAlreadyCompleteException;
 import org.springframework.batch.core.repository.JobRepository;
-import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.batch.core.launch.JobRestartException;
 import org.springframework.batch.core.step.NoSuchStepException;
 import org.springframework.batch.core.step.tasklet.Tasklet;
 
@@ -71,11 +71,11 @@ public interface JobService {
 	 * @throws JobExecutionAlreadyRunningException
 	 * @throws JobRestartException
 	 * @throws JobInstanceAlreadyCompleteException
-	 * @throws JobParametersInvalidException
+	 * @throws InvalidJobParametersException
 	 */
 	JobExecution launch(String jobName, JobParameters params) throws NoSuchJobException,
 	JobExecutionAlreadyRunningException, JobRestartException, JobInstanceAlreadyCompleteException,
-	JobParametersInvalidException;
+	InvalidJobParametersException;
 
 	/**
 	 * Get the last {@link JobParameters} used to execute a job successfully.
@@ -99,10 +99,10 @@ public interface JobService {
 	 * @throws JobRestartException
 	 * @throws JobInstanceAlreadyCompleteException
 	 * @throws NoSuchJobException
-	 * @throws JobParametersInvalidException
+	 * @throws InvalidJobParametersException
 	 */
 	JobExecution restart(Long jobExecutionId) throws NoSuchJobExecutionException, JobExecutionAlreadyRunningException,
-	JobRestartException, JobInstanceAlreadyCompleteException, NoSuchJobException, JobParametersInvalidException;
+	JobRestartException, JobInstanceAlreadyCompleteException, NoSuchJobException, InvalidJobParametersException;
 
 	/**
 	 * Launch a job with the parameters provided.  JSR-352 supports restarting of jobs with a new set of parameters.
@@ -117,10 +117,10 @@ public interface JobService {
 	 * @throws JobRestartException
 	 * @throws JobInstanceAlreadyCompleteException
 	 * @throws NoSuchJobException
-	 * @throws JobParametersInvalidException
+	 * @throws InvalidJobParametersException
 	 */
 	JobExecution restart(Long jobExecutionId, JobParameters params) throws NoSuchJobExecutionException, JobExecutionAlreadyRunningException,
-			JobRestartException, JobInstanceAlreadyCompleteException, NoSuchJobException, JobParametersInvalidException;
+			JobRestartException, JobInstanceAlreadyCompleteException, NoSuchJobException, InvalidJobParametersException;
 
 	/**
 	 * Send a signal to a job execution to stop processing. This method does not

@@ -27,17 +27,17 @@ import java.util.List;
 
 import org.apache.commons.io.FileUtils;
 import org.junit.Test;
-import org.springframework.batch.item.ExecutionContext;
-import org.springframework.batch.item.file.FlatFileHeaderCallback;
-import org.springframework.batch.item.file.FlatFileItemReader;
-import org.springframework.batch.item.file.FlatFileItemWriter;
-import org.springframework.batch.item.file.LineCallbackHandler;
-import org.springframework.batch.item.file.mapping.DefaultLineMapper;
-import org.springframework.batch.item.file.mapping.PassThroughFieldSetMapper;
-import org.springframework.batch.item.file.transform.DefaultFieldSet;
-import org.springframework.batch.item.file.transform.DelimitedLineAggregator;
-import org.springframework.batch.item.file.transform.DelimitedLineTokenizer;
-import org.springframework.batch.item.file.transform.FieldSet;
+import org.springframework.batch.infrastructure.item.ExecutionContext;
+import org.springframework.batch.infrastructure.item.file.FlatFileHeaderCallback;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemWriter;
+import org.springframework.batch.infrastructure.item.file.LineCallbackHandler;
+import org.springframework.batch.infrastructure.item.file.mapping.DefaultLineMapper;
+import org.springframework.batch.infrastructure.item.file.mapping.PassThroughFieldSetMapper;
+import org.springframework.batch.infrastructure.item.file.transform.DefaultFieldSet;
+import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineAggregator;
+import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineTokenizer;
+import org.springframework.batch.infrastructure.item.file.transform.FieldSet;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.FileSystemResource;
 
@@ -46,11 +46,11 @@ public class LeadRandomizer {
 	@Test
 	public void testLeads() throws Exception {
 
-		FlatFileItemReader<FieldSet> reader = new FlatFileItemReader<FieldSet>();
-		reader.setResource(new ClassPathResource("/data/test.txt"));
 		DefaultLineMapper<FieldSet> lineMapper = new DefaultLineMapper<FieldSet>();
 		lineMapper.setLineTokenizer(new DelimitedLineTokenizer());
 		lineMapper.setFieldSetMapper(new PassThroughFieldSetMapper());
+		FlatFileItemReader<FieldSet> reader = new FlatFileItemReader<>(lineMapper);
+		reader.setResource(new ClassPathResource("/data/test.txt"));
 		reader.setLinesToSkip(1);
 		final List<String> headers = new ArrayList<String>();
 		reader.setSkippedLinesCallback(new LineCallbackHandler() {
@@ -58,7 +58,7 @@ public class LeadRandomizer {
 				headers.add(line);
 			}
 		});
-		reader.setLineMapper(lineMapper);
+
 		reader.open(new ExecutionContext());
 
 		List<FieldSet> list = new ArrayList<FieldSet>();
@@ -69,7 +69,7 @@ public class LeadRandomizer {
 		}
 		assertEquals(7, list.size());
 
-		FlatFileItemWriter<FieldSet> writer = new FlatFileItemWriter<FieldSet>();
+		FlatFileItemWriter<FieldSet> writer = new FlatFileItemWriter<>(new DelimitedLineAggregator<>());
 		FileSystemResource resource = new FileSystemResource("target/output/output.txt");
 		FileUtils.deleteQuietly(resource.getFile());
 		writer.setResource(resource);
@@ -80,7 +80,7 @@ public class LeadRandomizer {
 				}
 			}
 		});
-		writer.setLineAggregator(new DelimitedLineAggregator<FieldSet>());
+
 		writer.open(new ExecutionContext());
 		
 		String[] names = getFields(list, 1);
@@ -101,7 +101,7 @@ public class LeadRandomizer {
 				values[4] = formatter.format(random(amounts));
 				items.add(new DefaultFieldSet(values));
 			}
-			writer.write(items);
+			writer.write(new org.springframework.batch.infrastructure.item.Chunk<>(items));
 		}
 		writer.close();
 		

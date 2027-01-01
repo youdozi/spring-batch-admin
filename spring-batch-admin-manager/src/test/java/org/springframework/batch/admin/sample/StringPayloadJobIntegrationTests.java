@@ -21,7 +21,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.messaging.MessageChannel;
@@ -51,7 +51,7 @@ public class StringPayloadJobIntegrationTests {
 		TestMessagingGateway gateway = new TestMessagingGateway(requests, replies);
 
 		JobExecution result = (JobExecution) gateway.sendAndReceive("staging[input.file=classpath:data/test.txt,foo=bar]");
- 		assertEquals(BatchStatus.COMPLETED, result.getStatus());
+		assertEquals(result.getAllFailureExceptions().toString(), BatchStatus.COMPLETED, result.getStatus());
 
 	}
 

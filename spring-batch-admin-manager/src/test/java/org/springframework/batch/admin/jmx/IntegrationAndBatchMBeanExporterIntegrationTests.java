@@ -27,17 +27,19 @@ public class IntegrationAndBatchMBeanExporterIntegrationTests {
 
 	@Test
 	public void testMBeanExporters() throws Exception {
-		String base = "/META-INF/spring/batch/";
-		String bootstrap = base + "bootstrap/";
-		GenericXmlApplicationContext context = new GenericXmlApplicationContext( //
-				bootstrap + "manager/execution-context.xml", //
-				bootstrap + "manager/jmx-context.xml", //
-				bootstrap + "manager/env-context.xml", //
-				bootstrap + "manager/data-source-context.xml", //
-				bootstrap + "integration/jmx-context.xml" //
-		);
-
-		context.close();
+		try (var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext(
+				ExporterConfiguration.class)) {
+			org.junit.Assert.assertNotNull(context.getBean(BatchMBeanExporter.class));
+		}
 	}
 
+
+	@org.springframework.context.annotation.Configuration
+	@org.springframework.context.annotation.Import(org.springframework.batch.admin.service.JdbcBatchTestConfiguration.class)
+	@org.springframework.context.annotation.ImportResource({
+			"classpath:/META-INF/spring/batch/bootstrap/manager/jmx-context.xml",
+			"classpath:/META-INF/spring/batch/bootstrap/integration/jmx-context.xml"
+	})
+	static class ExporterConfiguration {
+	}
 }

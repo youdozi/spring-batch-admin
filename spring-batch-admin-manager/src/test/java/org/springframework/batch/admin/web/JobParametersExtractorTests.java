@@ -35,13 +35,8 @@ public class JobParametersExtractorTests {
 	public void testJobWithLongParameters() throws Exception {
 
 		String jobParameters = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,ccccccccccccccccccccccccccccccccccccccccccccccccc=dddddddddddddddddddddddddddddddddddddddd";
-		String output = extractor.fromJobParameters(extractor.fromString(jobParameters));
-		output = output.replace("\n", ",");
-		output = output.replace("\r", "");
-		if (output.endsWith(",")) {
-			output = output.substring(0, output.lastIndexOf(","));
-		}
-		assertEquals(jobParameters, output);
+		var parameters = extractor.fromString(jobParameters);
+		assertEquals(parameters, extractor.fromString(extractor.fromJobParameters(parameters)));
 
 	}
 
@@ -49,8 +44,8 @@ public class JobParametersExtractorTests {
 	public void testJobWithEscapedLongParameters() throws Exception {
 
 		String jobParameters = "a=http://one,b=ftp://two";
-		String output = extractor.fromJobParameters(extractor.fromString(jobParameters));
-		assertEquals(StringUtils.commaDelimitedListToSet(jobParameters), StringUtils.commaDelimitedListToSet(output));
+		var parameters = extractor.fromString(jobParameters);
+		assertEquals(parameters, extractor.fromString(extractor.fromJobParameters(parameters)));
 
 	}
 

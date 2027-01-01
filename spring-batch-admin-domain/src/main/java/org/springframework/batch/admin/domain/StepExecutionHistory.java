@@ -15,9 +15,11 @@
  */
 package org.springframework.batch.admin.domain;
 
+import static org.springframework.batch.admin.domain.BatchDates.toDate;
+
 import java.util.Date;
 
-import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.step.StepExecution;
 
 
 public class StepExecutionHistory {
@@ -40,12 +42,12 @@ public class StepExecutionHistory {
 	}
 
 	public void append(StepExecution stepExecution) {
-		if (stepExecution.getEndTime()==null) {
+		if (toDate(stepExecution.getEndTime())==null) {
 			// ignore unfinished executions
 			return;
 		}
-		Date startTime = stepExecution.getStartTime();
-		Date endTime = stepExecution.getEndTime();
+		Date startTime = toDate(stepExecution.getStartTime());
+		Date endTime = toDate(stepExecution.getEndTime());
 		long time = endTime.getTime()-startTime.getTime();
 		duration.append(time);
 		if (stepExecution.getReadCount()>0) {

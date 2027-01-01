@@ -24,17 +24,17 @@ import org.springframework.batch.admin.domain.JobExecutionInfo;
 import org.springframework.batch.admin.domain.JobInstanceInfoResource;
 import org.springframework.batch.admin.domain.NoSuchBatchJobException;
 import org.springframework.batch.admin.domain.NoSuchBatchJobInstanceException;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
 import org.springframework.batch.core.launch.NoSuchJobException;
 import org.springframework.batch.core.launch.NoSuchJobInstanceException;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedResourcesAssembler;
-import org.springframework.hateoas.ExposesResourceFor;
-import org.springframework.hateoas.PagedResources;
+import org.springframework.hateoas.server.ExposesResourceFor;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -47,7 +47,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
  * @author Ilayaperumal Gopinathan
  * @since 2.0
  */
-@Controller
+@RestController
 @RequestMapping("/batch/instances")
 @ExposesResourceFor(JobInstanceInfoResource.class)
 public class BatchJobInstancesController extends AbstractBatchJobsController {
@@ -73,7 +73,7 @@ public class BatchJobInstancesController extends AbstractBatchJobsController {
 					jobExecutionInfos.add(new JobExecutionInfo(jobExecution, timeZone));
 				}
 
-				return jobInstanceInfoResourceAssembler.toResource(new JobInstanceInfo(jobInstance, jobExecutions));
+				return jobInstanceInfoResourceAssembler.toModel(new JobInstanceInfo(jobInstance, jobExecutions));
 			}
 			catch (NoSuchJobException e) {
 				throw new NoSuchBatchJobException(jobName);
@@ -94,20 +94,20 @@ public class BatchJobInstancesController extends AbstractBatchJobsController {
 	 */
 	@RequestMapping(value = "", method = RequestMethod.GET, params = "jobname")
 	@ResponseStatus(HttpStatus.OK)
-	public PagedResources<JobInstanceInfoResource> instancesForJob(Pageable pageable, PagedResourcesAssembler<JobInstanceInfo> assembler, @RequestParam("jobname") String jobName) {
+	public PagedModel<JobInstanceInfoResource> instancesForJob(Pageable pageable, PagedResourcesAssembler<JobInstanceInfo> assembler, @RequestParam("jobname") String jobName) {
 
 		try {
 			List<JobInstanceInfo> result = new ArrayList<JobInstanceInfo>();
 			long total = jobService.countJobInstances(jobName);
 
-			Collection<JobInstance> jobInstances = jobService.listJobInstances(jobName, pageable.getOffset(), pageable.getPageSize());
+			Collection<JobInstance> jobInstances = jobService.listJobInstances(jobName, Math.toIntExact(pageable.getOffset()), pageable.getPageSize());
 			for (JobInstance jobInstance : jobInstances) {
 				List<JobExecution> jobExecutions = (List<JobExecution>) jobService.getJobExecutionsForJobInstance(
 						jobName, jobInstance.getId());
 				result.add(new JobInstanceInfo(jobInstance, jobExecutions));
 			}
 
-			return assembler.toResource(new PageImpl<JobInstanceInfo>(result, pageable, total), jobInstanceInfoResourceAssembler);
+			return assembler.toModel(new PageImpl<JobInstanceInfo>(result, pageable, total), jobInstanceInfoResourceAssembler);
 		}
 		catch (NoSuchJobException e) {
 			throw new NoSuchBatchJobException(jobName);

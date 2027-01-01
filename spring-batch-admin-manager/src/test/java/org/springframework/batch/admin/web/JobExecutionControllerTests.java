@@ -36,7 +36,7 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.batch.admin.domain.StepExecutionInfo;
 import org.springframework.batch.admin.service.JobService;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.launch.NoSuchJobInstanceException;
 import org.springframework.batch.test.MetaDataInstanceFactory;
 import org.springframework.ui.ExtendedModelMap;
@@ -87,8 +87,8 @@ public class JobExecutionControllerTests {
 	public void testDetailSunnyDay() throws Exception {
 
 		JobExecution jobExecution = MetaDataInstanceFactory.createJobExecution();
-		MetaDataInstanceFactory.createStepExecution(jobExecution,"foo", 111L);
-		MetaDataInstanceFactory.createStepExecution(jobExecution, "bar", 222L);
+		jobExecution.addStepExecution(new org.springframework.batch.core.step.StepExecution(111L, "foo", jobExecution));
+		jobExecution.addStepExecution(new org.springframework.batch.core.step.StepExecution(222L, "bar", jobExecution));
 		when(jobService.getJobExecution(123L)).thenReturn(jobExecution);
 
 		ExtendedModelMap model = new ExtendedModelMap();
@@ -174,7 +174,7 @@ public class JobExecutionControllerTests {
 		when(jobService.restart(123L)).thenReturn(jobExecution);
 
 		ExtendedModelMap model = new ExtendedModelMap();
-		String result = controller.restart(model, "foo", 11L, null, null);
+		String result = controller.restart(model, "foo", 11L, null, null, null);
 		// JobExecution, Job
 		assertEquals(2, model.size());
 		assertEquals("jobs/execution", result);

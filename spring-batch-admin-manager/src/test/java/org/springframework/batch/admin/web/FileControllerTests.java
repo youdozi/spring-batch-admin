@@ -32,8 +32,9 @@ public class FileControllerTests {
 			public void send(File file) {
 			}
 		});
+		fileService.setOutputDir(java.nio.file.Files.createTempDirectory("batch-admin-file-controller-").toFile());
+		fileService.afterPropertiesSet();
 		controller.setFileService(fileService);
-		FileUtils.deleteDirectory(new File(System.getProperty("java.io.tmpdir", "/tmp"), "batch/files"));
 	}
 
 	@Test
@@ -64,7 +65,7 @@ public class FileControllerTests {
 		ExtendedModelMap model = new ExtendedModelMap();
 		Date date = new Date();
 		BindException errors = new BindException(date, "date");
-		request.setPathInfo("/files/"+fileService.createFile("sample/foo.txt").getPath());
+		request.setRequestURI("/files/"+fileService.createFile("sample/foo.txt").getPath());
 		controller.get(request, response, model, 0, 20, date, errors);
 		assertFalse(errors.hasErrors());
 		assertEquals("application/octet-stream", response.getContentType());
@@ -77,7 +78,7 @@ public class FileControllerTests {
 		ExtendedModelMap model = new ExtendedModelMap();
 		Date date = new Date();
 		BindException errors = new BindException(date, "date");
-		request.setPathInfo("/files/><script>alert(45530)</script>");
+		request.setRequestURI("/files/><script>alert(45530)</script>");
 		controller.get(request, response, model, 0, 20, date, errors);
 		assertTrue(errors.hasErrors());
 		ObjectError error = (ObjectError) errors.getAllErrors().get(0);

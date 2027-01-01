@@ -17,56 +17,43 @@ package org.springframework.batch.admin.sample.job;
 
 import org.springframework.batch.admin.sample.ExampleItemReader;
 import org.springframework.batch.admin.sample.ExampleItemWriter;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.Step;
-import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
-import org.springframework.batch.core.configuration.annotation.JobScope;
-import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
+import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.core.configuration.annotation.StepScope;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.PlatformTransactionManager;
 
-/**
- * @author Michael Minella
- */
-@Configuration
+@Configuration(proxyBeanMethods = false)
 public class JobConfiguration {
 
-	@Autowired
-	public JobBuilderFactory jobBuilderFactory;
-
-	@Autowired
-	public StepBuilderFactory stepBuilderFactory;
-
 	@Bean
-	@JobScope
+	@StepScope
 	public ExampleItemReader itemReader() {
 		return new ExampleItemReader();
 	}
 
 	@Bean
 	@StepScope
-	public ExampleItemWriter itemWriter(@Value("#{jobParameters[fail]}") Boolean fail) {
-		ExampleItemWriter itemWriter = new ExampleItemWriter();
-		itemWriter.setFail(fail);
-		return itemWriter;
+	public ExampleItemWriter itemWriter(@Value("#{jobParameters['fail']}") Boolean fail) {
+		var writer = new ExampleItemWriter();
+		writer.setFail(Boolean.TRUE.equals(fail));
+		return writer;
 	}
 
 	@Bean
-	public Step step1() {
-		return stepBuilderFactory.get("step1")
-				.<String, Object>chunk(5)
-				.reader(itemReader())
-				.writer(itemWriter(null))
-				.build();
+	public Step step1(JobRepository repository, PlatformTransactionManager transactionManager,
+			ExampleItemReader reader, ExampleItemWriter writer) {
+		return new StepBuilder("step1", repository).<String, Object>chunk(5)
+				.transactionManager(transactionManager).reader(reader).writer(writer).build();
 	}
 
 	@Bean
-	public Job javaJob() {
-		return jobBuilderFactory.get("javaJob")
-				.start(step1())
-				.build();
+	public Job javaJob(JobRepository repository, Step step1) {
+		return new JobBuilder("javaJob", repository).start(step1).build();
 	}
 }
