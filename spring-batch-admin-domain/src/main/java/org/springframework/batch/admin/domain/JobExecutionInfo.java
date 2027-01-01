@@ -114,6 +114,10 @@ public class JobExecutionInfo {
 		return jobName;
 	}
 
+	public java.util.Date getEndDate() {
+		return toDate(jobExecution.getEndTime());
+	}
+
 	public Long getId() {
 		return id;
 	}

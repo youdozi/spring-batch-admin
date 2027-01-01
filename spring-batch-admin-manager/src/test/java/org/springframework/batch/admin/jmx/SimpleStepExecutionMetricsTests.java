@@ -34,8 +34,8 @@ public class SimpleStepExecutionMetricsTests {
 		stepExecution = MetaDataInstanceFactory.createStepExecution("step", 123L);
 		stepExecution.setStatus(BatchStatus.COMPLETED);
 		stepExecution.setExitStatus(ExitStatus.COMPLETED);
-		stepExecution.setStartTime(new Date());
-		stepExecution.setEndTime(new Date(stepExecution.getStartTime().getTime() + 100));
+		stepExecution.setStartTime(java.time.LocalDateTime.now());
+		stepExecution.setEndTime(stepExecution.getStartTime().plusNanos(100L * 1_000_000));
 		metrics = new SimpleStepExecutionMetrics(jobService, "job", "step");
 	}
 	
@@ -67,26 +67,26 @@ public class SimpleStepExecutionMetricsTests {
 	@Test
 	public void testGetMeanStepExecutionDuration() throws Exception {
 		prepareServiceWithMultipleStepExecutions(10);
-		assertEquals(stepExecution.getEndTime().getTime() - stepExecution.getStartTime().getTime(), metrics.getMeanDuration(), .001);		
+		assertEquals(stepExecution.getEndTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() - stepExecution.getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), metrics.getMeanDuration(), .001);
 	}
 
 	@Test
 	public void testGetMaxStepExecutionDuration() throws Exception {
 		prepareServiceWithMultipleStepExecutions(10);
-		assertEquals(stepExecution.getEndTime().getTime() - stepExecution.getStartTime().getTime(), metrics.getMaxDuration(), .001);				
+		assertEquals(stepExecution.getEndTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() - stepExecution.getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), metrics.getMaxDuration(), .001);
 	}
 
 	@Test
 	public void testGetLatestStepExecutionDuration() throws Exception {
 		prepareServiceWithSingleStepExecution();
-		assertEquals(stepExecution.getEndTime().getTime() - stepExecution.getStartTime().getTime(), metrics.getLatestDuration(), .001);
+		assertEquals(stepExecution.getEndTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() - stepExecution.getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), metrics.getLatestDuration(), .001);
 	}
 
 	@Test
 	public void testGetLatestStepExecutionDurationIncomplete() throws Exception {
 		stepExecution.setEndTime(null);
 		prepareServiceWithSingleStepExecution();
-		assertEquals(System.currentTimeMillis() - stepExecution.getStartTime().getTime(), metrics.getLatestDuration(), 10);
+		assertEquals(System.currentTimeMillis() - stepExecution.getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), metrics.getLatestDuration(), 10);
 	}
 
 	@Test

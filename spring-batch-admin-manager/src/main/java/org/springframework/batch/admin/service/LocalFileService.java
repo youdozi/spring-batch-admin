@@ -63,10 +63,10 @@ public class LocalFileService implements FileService, InitializingBean {
 		Assert.state(fileSender != null, "A FileSender must be provided");
 		var path = outputDir.toPath().toAbsolutePath().normalize();
 		Files.createDirectories(path);
-		if (!path.equals(path.toRealPath()) || !Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
+		if (!Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
 			throw new IllegalStateException("Upload directory must be a real directory without symbolic links");
 		}
-		outputDir = path.toFile();
+		outputDir = path.toRealPath().toFile();
 	}
 
 	public FileInfo createFile(String path) throws IOException {
@@ -93,7 +93,11 @@ public class LocalFileService implements FileService, InitializingBean {
 	}
 
 	public List<FileInfo> getFiles(int startFile, int pageSize) throws IOException {
-		return files("**").stream().map(FileInfo::shortPath).skip(startFile).limit(pageSize).toList();
+		var groups = new java.util.HashSet<String>();
+		return files("**").stream().map(file -> {
+			var shortFile = file.shortPath();
+			return groups.add(shortFile.getPath()) ? shortFile : file;
+		}).skip(startFile).limit(pageSize).toList();
 	}
 
 	private List<FileInfo> files(String pattern) throws IOException {

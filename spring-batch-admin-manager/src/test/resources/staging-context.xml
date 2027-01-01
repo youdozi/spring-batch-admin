@@ -13,11 +13,11 @@
 
 	</job>
 
-	<bean id="reader" class="org.springframework.batch.item.file.FlatFileItemReader" scope="step">
+	<bean id="reader" class="org.springframework.batch.infrastructure.item.file.FlatFileItemReader" scope="step">
 		<property name="linesToSkip" value="1" />
-		<property name="lineMapper">
-			<bean class="org.springframework.batch.item.file.mapping.PassThroughLineMapper"/>
-		</property>
+		<constructor-arg>
+			<bean class="org.springframework.batch.infrastructure.item.file.mapping.PassThroughLineMapper"/>
+		</constructor-arg>
 		<property name="resource" value="#{jobParameters['input.file']}" />
 	</bean>
 
@@ -28,7 +28,6 @@
 
 	<bean id="incrementer" class="${batch.database.incrementer.class}">
 		<property name="dataSource" ref="dataSource" />
-		<property name="columnName" value="ID" />
 		<property name="incrementerName" value="LEAD_INPUTS_SEQ" />
 	</bean>
 

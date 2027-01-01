@@ -22,6 +22,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Date;
 import java.util.Iterator;
 
@@ -56,18 +57,24 @@ public class SimpleJobExecutionMetricsTests {
 	public void init() throws Exception {
 		MockitoAnnotations.initMocks(this);
 
-		earlierExecution = MetaDataInstanceFactory.createJobExecutionWithStepExecutions(122L, Arrays.asList("step"));
+		earlierExecution = MetaDataInstanceFactory.createJobExecution(122L);
+		for (String name : List.of("step")) {
+			earlierExecution.addStepExecution(new StepExecution(earlierExecution.getStepExecutions().size() + 1, name, earlierExecution));
+		}
 		earlierExecution.setStatus(BatchStatus.FAILED);
 		earlierExecution.setExitStatus(ExitStatus.FAILED);
-		earlierExecution.setStartTime(new Date());
-		earlierExecution.setEndTime(new Date(earlierExecution.getStartTime().getTime() + 100));
+		earlierExecution.setStartTime(java.time.LocalDateTime.now());
+		earlierExecution.setEndTime(earlierExecution.getStartTime().plusNanos(100L * 1_000_000));
 		assertFalse(earlierExecution.isRunning());
 
-		jobExecution = MetaDataInstanceFactory.createJobExecutionWithStepExecutions(123L, Arrays.asList("first","step"));
+		jobExecution = MetaDataInstanceFactory.createJobExecution(123L);
+		for (String name : List.of("first","step")) {
+			jobExecution.addStepExecution(new StepExecution(jobExecution.getStepExecutions().size() + 1, name, jobExecution));
+		}
 		jobExecution.setStatus(BatchStatus.COMPLETED);
 		jobExecution.setExitStatus(ExitStatus.COMPLETED);
-		jobExecution.setStartTime(new Date());
-		jobExecution.setEndTime(new Date(earlierExecution.getEndTime().getTime() + 100));
+		jobExecution.setStartTime(java.time.LocalDateTime.now());
+		jobExecution.setEndTime(earlierExecution.getEndTime().plusNanos(100L * 1_000_000));
 		assertFalse(jobExecution.isRunning());
 
 		Iterator<StepExecution> iterator = jobExecution.getStepExecutions().iterator();
@@ -108,34 +115,34 @@ public class SimpleJobExecutionMetricsTests {
 	@Test
 	public void testGetLatestJobExecutionDuration() throws Exception {
 		prepareServiceWithMultipleJobExecutions(10);
-		assertEquals(jobExecution.getEndTime().getTime() - jobExecution.getStartTime().getTime(),
+		assertEquals(jobExecution.getEndTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() - jobExecution.getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(),
 				metrics.getMaxDuration(), .001);
 	}
 
 	@Test
 	public void testGetMeanJobExecutionDuration() throws Exception {
 		prepareServiceWithMultipleJobExecutions(10);
-		assertEquals(jobExecution.getEndTime().getTime() - jobExecution.getStartTime().getTime(),
+		assertEquals(jobExecution.getEndTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() - jobExecution.getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(),
 				metrics.getMaxDuration(), .001);
 	}
 
 	@Test
 	public void testGetMaxJobExecutionDuration() throws Exception {
 		prepareServiceWithMultipleJobExecutions(10);
-		assertEquals(jobExecution.getEndTime().getTime() - jobExecution.getStartTime().getTime(),
+		assertEquals(jobExecution.getEndTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() - jobExecution.getStartTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(),
 				metrics.getMaxDuration(), .001);
 	}
 
 	@Test
 	public void testGetLatestJobExecutionStartTime() throws Exception {
 		prepareServiceWithSingleJobExecution();
-		assertEquals(jobExecution.getStartTime(), metrics.getLatestStartTime());
+		assertEquals(org.springframework.batch.admin.domain.BatchDates.toDate(jobExecution.getStartTime()), metrics.getLatestStartTime());
 	}
 
 	@Test
 	public void testGetLatestJobExecutionEndTime() throws Exception {
 		prepareServiceWithSingleJobExecution();
-		assertEquals(jobExecution.getEndTime(), metrics.getLatestEndTime());
+		assertEquals(org.springframework.batch.admin.domain.BatchDates.toDate(jobExecution.getEndTime()), metrics.getLatestEndTime());
 	}
 
 	@Test
@@ -159,7 +166,7 @@ public class SimpleJobExecutionMetricsTests {
 	@Test
 	public void testGetLatestJobExecutionWhenTied() throws Exception {
 		prepareServiceWithMultipleJobExecutions(4);
-		earlierExecution.setCreateTime(new Date(jobExecution.getCreateTime().getTime()));
+		earlierExecution.setCreateTime(java.time.Instant.ofEpochMilli(jobExecution.getCreateTime().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime());
 		assertEquals("COMPLETED", metrics.getLatestStatus());
 	}
 

@@ -54,7 +54,8 @@ public class StepExecutionHistoryViewTests extends AbstractManagerViewTests {
 	public void testHistoryView() throws Exception {
 		StepExecution oldStepExecution = MetaDataInstanceFactory
 				.createStepExecution();
-		oldStepExecution.setEndTime(new Date());
+		oldStepExecution.setStartTime(java.time.LocalDateTime.now().minusSeconds(1));
+		oldStepExecution.setEndTime(java.time.LocalDateTime.now());
 		StepExecutionHistory stepExecutionHistory = new StepExecutionHistory(
 				"step");
 		stepExecutionHistory.append(oldStepExecution);
@@ -71,9 +72,11 @@ public class StepExecutionHistoryViewTests extends AbstractManagerViewTests {
 	public void testProgressView() throws Exception {
 		StepExecution oldStepExecution = MetaDataInstanceFactory
 				.createStepExecution();
-		oldStepExecution.setEndTime(new Date());
+		oldStepExecution.setStartTime(java.time.LocalDateTime.now().minusSeconds(1));
+		oldStepExecution.setEndTime(java.time.LocalDateTime.now());
 		StepExecution stepExecution = MetaDataInstanceFactory
 				.createStepExecution();
+		stepExecution.setStartTime(java.time.LocalDateTime.now().minusNanos(500_000_000));
 		model.put("stepExecutionInfo", new StepExecutionInfo(stepExecution,
 				TimeZone.getTimeZone("GMT")));
 		StepExecutionHistory stepExecutionHistory = new StepExecutionHistory(

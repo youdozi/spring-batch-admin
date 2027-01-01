@@ -39,36 +39,36 @@ public class JobExecutionInfoTests {
 
 	@Test
 	public void testDurationAndTime() throws Exception {
-		jobExecution.setStartTime(new Date());
-		jobExecution.setEndTime(new Date(jobExecution.getStartTime().getTime() + 30000));
+		jobExecution.setStartTime(java.time.LocalDateTime.now());
+		jobExecution.setEndTime(jobExecution.getStartTime().plusNanos(30000L * 1_000_000));
 		JobExecutionInfo info = new JobExecutionInfo(jobExecution, TimeZone.getTimeZone("GMT"));
 		assertEquals("00:00:30", info.getDuration());
 		SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss");
 		timeFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-		assertEquals(timeFormat.format(jobExecution.getStartTime()), info.getStartTime());
+		assertEquals(timeFormat.format(org.springframework.batch.admin.domain.BatchDates.toDate(jobExecution.getStartTime())), info.getStartTime());
 		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 		dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-		assertEquals(dateFormat.format(jobExecution.getStartTime()), info.getStartDate());
+		assertEquals(dateFormat.format(org.springframework.batch.admin.domain.BatchDates.toDate(jobExecution.getStartTime())), info.getStartDate());
 	}
 
 	@Test
 	public void testDurationAndTimeWithTimezone() throws Exception {
 		TimeZone.setDefault(TimeZone.getTimeZone("GMT"));
 		Date startTime = new SimpleDateFormat("yyyy-MM-dd HH:mm").parse("1997-05-05 23:00");
-		jobExecution.setStartTime(startTime);
+		jobExecution.setStartTime(startTime.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime());
 		String before = new SimpleDateFormat("yyyy-MM-dd").format(startTime);
 		TimeZone.setDefault(TimeZone.getTimeZone("Japan"));
 		String after = new SimpleDateFormat("yyyy-MM-dd").format(startTime);
 		assertTrue("Dates should be different: " + before, !before.equals(after));
-		jobExecution.setEndTime(new Date(jobExecution.getStartTime().getTime() + 30000));
+		jobExecution.setEndTime(jobExecution.getStartTime().plusNanos(30000L * 1_000_000));
 		JobExecutionInfo info = new JobExecutionInfo(jobExecution, TimeZone.getTimeZone("GMT"));
 		assertEquals("00:00:30", info.getDuration());
 		SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss");
 		timeFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-		assertEquals(timeFormat.format(jobExecution.getStartTime()), info.getStartTime());
+		assertEquals(timeFormat.format(org.springframework.batch.admin.domain.BatchDates.toDate(jobExecution.getStartTime())), info.getStartTime());
 		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 		dateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-		assertEquals(dateFormat.format(jobExecution.getStartTime()), info.getStartDate());
+		assertEquals(dateFormat.format(org.springframework.batch.admin.domain.BatchDates.toDate(jobExecution.getStartTime())), info.getStartDate());
 		TimeZone.setDefault(null);
 	}
 

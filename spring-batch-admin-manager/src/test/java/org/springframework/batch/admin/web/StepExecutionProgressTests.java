@@ -38,7 +38,7 @@ public class StepExecutionProgressTests {
 	public void setUp() {
 		StepExecution stepExecution = MetaDataInstanceFactory
 				.createStepExecution();
-		stepExecution.setEndTime(new Date());
+		stepExecution.setEndTime(java.time.LocalDateTime.now());
 		StepExecutionHistory history = new StepExecutionHistory("step");
 		// history.append(stepExecution);
 		progress = new StepExecutionProgress(MetaDataInstanceFactory

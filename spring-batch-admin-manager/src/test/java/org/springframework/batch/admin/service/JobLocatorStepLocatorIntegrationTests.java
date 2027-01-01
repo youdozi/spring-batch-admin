@@ -20,7 +20,7 @@ import static org.junit.Assert.assertNotNull;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.springframework.batch.core.step.StepLocator;
+import org.springframework.batch.core.step.ListableStepLocator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
@@ -34,7 +34,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 public class JobLocatorStepLocatorIntegrationTests {
 	
 	@Autowired
-	private StepLocator stepLocator;
+	private ListableStepLocator stepLocator;
 	
 	@Test
 	public void testStepNames() throws Exception {

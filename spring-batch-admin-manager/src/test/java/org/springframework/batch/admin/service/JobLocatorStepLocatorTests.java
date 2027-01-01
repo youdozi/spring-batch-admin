@@ -31,7 +31,7 @@ import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.configuration.ListableJobLocator;
 import org.springframework.batch.core.launch.NoSuchJobException;
-import org.springframework.batch.core.step.StepLocator;
+import org.springframework.batch.core.step.ListableStepLocator;
 
 /**
  * @author Dave Syer
@@ -39,7 +39,7 @@ import org.springframework.batch.core.step.StepLocator;
  */
 public class JobLocatorStepLocatorTests {
 
-	private interface JobStepLocator extends Job, StepLocator {
+	private interface JobStepLocator extends Job, ListableStepLocator {
 	}
 
 	private JobLocatorStepLocator stepLocator = new JobLocatorStepLocator();

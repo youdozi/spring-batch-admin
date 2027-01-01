@@ -44,9 +44,9 @@ public class DetailedJobInfoResourceSerializationTests extends AbstractSerializa
 		new JsonPathExpectationsHelper("$.exitStatus.running").assertValue(json, false);
 		new JsonPathExpectationsHelper("$.incrementable").assertValue(json, false);
 		new JsonPathExpectationsHelper("$.jobInstanceId").assertValue(json, 1);
-		new JsonPathExpectationsHelper("$.jobParameters.parameters['foo'].identifying").assertValue(json, true);
-		new JsonPathExpectationsHelper("$.jobParameters.parameters['foo'].type").assertValue(json, "STRING");
-		new JsonPathExpectationsHelper("$.jobParameters.parameters['foo'].value").assertValue(json, "bar");
+		new JsonPathExpectationsHelper("$.jobParameters.parameters[?(@.name == 'foo')].identifying").assertValue(json, true);
+		new JsonPathExpectationsHelper("$.jobParameters.parameters[?(@.name == 'foo')].type").assertValue(json, "java.lang.String");
+		new JsonPathExpectationsHelper("$.jobParameters.parameters[?(@.name == 'foo')].value").assertValue(json, "bar");
 		new JsonPathExpectationsHelper("$.launchable").assertValue(json, true);
 		new JsonPathExpectationsHelper("$.name").assertValue(json, "job1");
 		new JsonPathExpectationsHelper("$.startTime").assertValue(json, "1970-01-01T00:00:01.000Z");

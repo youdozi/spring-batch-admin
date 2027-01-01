@@ -21,12 +21,12 @@ import org.junit.Test;
 import org.springframework.batch.admin.sample.ExampleItemWriter;
 
 public class ExampleItemWriterTests {
-	
+
 	private ExampleItemWriter writer = new ExampleItemWriter();
 
 	@Test
 	public void testRead() throws Exception {
-		writer.write(Arrays.asList("foo"));
+		writer.write(new org.springframework.batch.infrastructure.item.Chunk<>(Arrays.asList("foo")));
 	}
 
 }

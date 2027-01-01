@@ -89,7 +89,7 @@ public class FileDropJobIntegrationTests {
 		JobExecution result = receiver.poll(2000L, TimeUnit.MILLISECONDS);
 
 		assertNotNull("Timed out waiting for result", result);
-		assertEquals(BatchStatus.COMPLETED, result.getStatus());
+		assertEquals(result.getAllFailureExceptions().toString(), BatchStatus.COMPLETED, result.getStatus());
 	}
 
 }

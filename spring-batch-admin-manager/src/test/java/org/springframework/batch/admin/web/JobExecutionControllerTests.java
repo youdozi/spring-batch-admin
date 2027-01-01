@@ -87,8 +87,8 @@ public class JobExecutionControllerTests {
 	public void testDetailSunnyDay() throws Exception {
 
 		JobExecution jobExecution = MetaDataInstanceFactory.createJobExecution();
-		MetaDataInstanceFactory.createStepExecution(jobExecution,"foo", 111L);
-		MetaDataInstanceFactory.createStepExecution(jobExecution, "bar", 222L);
+		jobExecution.addStepExecution(new org.springframework.batch.core.step.StepExecution(111L, "foo", jobExecution));
+		jobExecution.addStepExecution(new org.springframework.batch.core.step.StepExecution(222L, "bar", jobExecution));
 		when(jobService.getJobExecution(123L)).thenReturn(jobExecution);
 
 		ExtendedModelMap model = new ExtendedModelMap();

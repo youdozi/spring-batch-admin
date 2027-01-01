@@ -34,6 +34,25 @@ public class JobLocatorStepLocator implements ListableStepLocator {
 
 	private ListableJobLocator jobLocator;
 
+	public void setJobRegistry(org.springframework.batch.core.configuration.JobRegistry registry) {
+		this.jobLocator = new ListableJobLocator() {
+
+			@Override
+			public Job getJob(String jobName) throws NoSuchJobException {
+				Job job = registry.getJob(jobName);
+				if (job == null) {
+					throw new NoSuchJobException("No job named " + jobName);
+				}
+				return job;
+			}
+
+			@Override
+			public Collection<String> getJobNames() {
+				return registry.getJobNames();
+			}
+		};
+	}
+
 	/**
 	 * Create an instance from this {@link JobLocator}.
 	 * 

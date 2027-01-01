@@ -54,25 +54,25 @@ public class BatchStepExecutionsControllerIntegrationTests extends AbstractContr
 
 	@Test
 	public void testGetBatchStepExecutions() throws Exception {
-		JobExecution jobExecution = new JobExecution(2l);
-		jobExecution.setLastUpdated(new Date());
-		StepExecution execution1 = new StepExecution("step1", jobExecution, 1l);
-		execution1.setLastUpdated(new Date());
-		StepExecution execution2 = new StepExecution("step2", jobExecution, 2l);
-		execution2.setLastUpdated(new Date());
-		StepExecution execution3 = new StepExecution("step3", jobExecution, 3l);
-		execution3.setLastUpdated(new Date());
+		JobExecution jobExecution = new JobExecution(2l, new org.springframework.batch.core.job.JobInstance(1L, "job1"), new org.springframework.batch.core.job.parameters.JobParameters());
+		jobExecution.setLastUpdated(java.time.LocalDateTime.now());
+		StepExecution execution1 = new StepExecution(1l, "step1", jobExecution);
+		execution1.setLastUpdated(java.time.LocalDateTime.now());
+		StepExecution execution2 = new StepExecution(2l, "step2", jobExecution);
+		execution2.setLastUpdated(java.time.LocalDateTime.now());
+		StepExecution execution3 = new StepExecution(3l, "step3", jobExecution);
+		execution3.setLastUpdated(java.time.LocalDateTime.now());
 
 		when(jobService.getStepExecutions(2l)).thenReturn(Arrays.asList(execution1, execution2, execution3));
 
 		mockMvc.perform(
 				get("/batch/executions/2/steps").accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isOk()).andDo(print())
-				.andExpect(jsonPath("$.stepExecutionInfoResourceList", Matchers.hasSize(3)))
-				.andExpect(jsonPath("$.stepExecutionInfoResourceList[*].executionId", contains(1, 2, 3)))
-				.andExpect(jsonPath("$.stepExecutionInfoResourceList[*].jobExecutionId", contains(2, 2, 2)))
-				.andExpect(jsonPath("$.stepExecutionInfoResourceList[*].stepName", contains("step1", "step2", "step3")))
-				.andExpect(jsonPath("$.stepExecutionInfoResourceList[*].links[*].href", contains(
+				.andExpect(jsonPath("$", Matchers.hasSize(3)))
+				.andExpect(jsonPath("$[*].executionId", contains(1, 2, 3)))
+				.andExpect(jsonPath("$[*].jobExecutionId", contains(2, 2, 2)))
+				.andExpect(jsonPath("$[*].stepName", contains("step1", "step2", "step3")))
+				.andExpect(jsonPath("$[*].links[*].href", contains(
 						"http://localhost/batch/executions/2/steps/1",
 						"http://localhost/batch/executions/2/steps/2",
 						"http://localhost/batch/executions/2/steps/3")));
@@ -83,17 +83,17 @@ public class BatchStepExecutionsControllerIntegrationTests extends AbstractContr
 		when(jobService.getStepExecutions(5555l)).thenThrow(new NoSuchJobExecutionException(""));
 
 		mockMvc.perform(get("/batch/executions/{executionId}/steps", "5555")).andDo(print()).andExpect(status().isNotFound()).andExpect(
-				jsonPath("$[1][0].message",
+				jsonPath("$[0].message",
 						Matchers.is("Could not find jobExecution with id 5555")));
 
 	}
 
 	@Test
 	public void testGetSingleBatchStepExecution() throws Exception {
-		JobExecution jobExecution = new JobExecution(2l, new JobParametersBuilder().addString("param1", "test").addLong("param2", 123l).toJobParameters());
-		jobExecution.setLastUpdated(new Date());
-		StepExecution execution = new StepExecution("step1", jobExecution, 1l);
-		execution.setLastUpdated(new Date());
+		JobExecution jobExecution = new JobExecution(2l, new org.springframework.batch.core.job.JobInstance(1L, "job1"), new JobParametersBuilder().addString("param1", "test").addLong("param2", 123l).toJobParameters());
+		jobExecution.setLastUpdated(java.time.LocalDateTime.now());
+		StepExecution execution = new StepExecution(1l, "step1", jobExecution);
+		execution.setLastUpdated(java.time.LocalDateTime.now());
 		execution.getExecutionContext().put("contextTestKey", "someValue");
 
 		when(jobService.getStepExecution(2l, 1l)).thenReturn(execution);
@@ -101,11 +101,11 @@ public class BatchStepExecutionsControllerIntegrationTests extends AbstractContr
 		mockMvc.perform(
 				get("/batch/executions/2/steps/1").accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isOk()).andDo(print())
-				.andExpect(jsonPath("$.stepExecutionInfoResource.executionId", Matchers.is(1)))
-				.andExpect(jsonPath("$.stepExecutionInfoResource.jobExecutionId", Matchers.is(2)))
-				.andExpect(jsonPath("$.stepExecutionInfoResource.stepName", Matchers.is("step1")))
-				.andExpect(jsonPath("$.stepExecutionInfoResource.executionContext", Matchers.not(Matchers.empty())))
-				.andExpect(jsonPath("$.stepExecutionInfoResource.executionContext['contextTestKey']", Matchers.is("someValue")));
+				.andExpect(jsonPath("$.executionId", Matchers.is(1)))
+				.andExpect(jsonPath("$.jobExecutionId", Matchers.is(2)))
+				.andExpect(jsonPath("$.stepName", Matchers.is("step1")))
+				.andExpect(jsonPath("$.executionContext", Matchers.not(Matchers.empty())))
+				.andExpect(jsonPath("$.executionContext['contextTestKey']", Matchers.is("someValue")));
 	}
 
 	@Test
@@ -114,7 +114,7 @@ public class BatchStepExecutionsControllerIntegrationTests extends AbstractContr
 
 		mockMvc.perform(get("/batch/executions/{jobExecutionId}/steps/{stepExecutionId}", "5555", "1")).andExpect(
 				status().isNotFound()).andExpect(
-				jsonPath("$[1][0].message",
+				jsonPath("$[0].message",
 						Matchers.is("Could not find jobExecution with id 5555")));
 	}
 
@@ -124,28 +124,28 @@ public class BatchStepExecutionsControllerIntegrationTests extends AbstractContr
 
 		mockMvc.perform(get("/batch/executions/{jobExecutionId}/steps/{stepExecutionId}", "2", "5555")).andExpect(
 				status().isNotFound()).andExpect(
-				jsonPath("$[1][0].message",
+				jsonPath("$[0].message",
 						Matchers.is("Could not find step execution with id 5555")));
 	}
 
 	@Test
 	public void testGetBatchStepExecutionProgress() throws Exception {
 		JobInstance jobInstance = new JobInstance(1l, "job1");
-		JobExecution jobExecution = new JobExecution(jobInstance, 2l, new JobParametersBuilder().addString("param1", "test").addLong("param2", 123l).toJobParameters(), null);
-		jobExecution.setLastUpdated(new Date());
-		StepExecution execution = new StepExecution("step1", jobExecution, 1l);
-		execution.setLastUpdated(new Date());
+		JobExecution jobExecution = new JobExecution(2l, jobInstance, new JobParametersBuilder().addString("param1", "test").addLong("param2", 123l).toJobParameters());
+		jobExecution.setLastUpdated(java.time.LocalDateTime.now());
+		StepExecution execution = new StepExecution(1l, "step1", jobExecution);
+		execution.setLastUpdated(java.time.LocalDateTime.now());
 
 		when(jobService.getStepExecution(2l, 1l)).thenReturn(execution);
 		when(jobService.countStepExecutionsForStep("job", "step1")).thenReturn(1);
-		when(jobService.listStepExecutionsForStep("job1", "step1", 0, 1000)).thenReturn(Arrays.asList(new StepExecution("step1", new JobExecution(5l))));
+		when(jobService.listStepExecutionsForStep("job1", "step1", 0, 1000)).thenReturn(Arrays.asList(new StepExecution("step1", new JobExecution(5l, new org.springframework.batch.core.job.JobInstance(1L, "job1"), new org.springframework.batch.core.job.parameters.JobParameters()))));
 
 		mockMvc.perform(
 				get("/batch/executions/2/steps/1/progress").accept(MediaType.APPLICATION_JSON))
 				.andDo(print())
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.stepExecutionProgressInfoResource.executionId", Matchers.is(1)))
-				.andExpect(jsonPath("$.stepExecutionProgressInfoResource.percentageComplete", Matchers.is(0.5)));
+				.andExpect(jsonPath("$.executionId", Matchers.is(1)))
+				.andExpect(jsonPath("$.percentageComplete", Matchers.is(0.5)));
 	}
 
 	@Test
@@ -154,7 +154,7 @@ public class BatchStepExecutionsControllerIntegrationTests extends AbstractContr
 
 		mockMvc.perform(get("/batch/executions/{jobExecutionId}/steps/{stepExecutionId}/progress", "5555", "2")).andExpect(
 				status().isNotFound()).andExpect(
-				jsonPath("$[1][0].message",
+				jsonPath("$[0].message",
 						Matchers.is("Could not find jobExecution with id 5555")));
 	}
 
@@ -164,7 +164,7 @@ public class BatchStepExecutionsControllerIntegrationTests extends AbstractContr
 
 		mockMvc.perform(get("/batch/executions/{jobExecutionId}/steps/{stepExecutionId}/progress", "3", "5555")).andExpect(
 				status().isNotFound()).andExpect(
-				jsonPath("$[1][0].message",
+				jsonPath("$[0].message",
 						Matchers.is("Could not find step execution with id 5555")));
 	}
 }

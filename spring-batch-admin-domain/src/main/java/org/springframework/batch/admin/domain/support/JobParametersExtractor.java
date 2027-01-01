@@ -53,7 +53,13 @@ public class JobParametersExtractor {
 	}
 
 	public JobParameters fromString(String params) {
-		Properties properties = PropertiesConverter.stringToProperties(params);
+		if (params == null || params.isBlank()) {
+			return new JobParameters();
+		}
+		// A comma followed by an assignment separates legacy form entries.
+		// Other commas remain available for the Batch 6 type and identity fields.
+		Properties properties = PropertiesConverter.stringToProperties(
+				params.replaceAll(",(?=[ \t]*[^,=\r\n]+\s*=)", "\n"));
 		return converter.getJobParameters(properties);
 	}
 

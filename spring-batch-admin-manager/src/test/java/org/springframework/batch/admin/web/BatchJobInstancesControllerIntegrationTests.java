@@ -61,18 +61,16 @@ public class BatchJobInstancesControllerIntegrationTests extends AbstractControl
 	public void before() throws Exception {
 		jobInstance = new JobInstance(0l, "job1");
 
-		Date startTime = new Date();
-		Date endTime = new Date();
-		execution = new JobExecution(3L,
-				new JobParametersBuilder().addString("foo", "bar").addLong("foo2", 0L).toJobParameters());
+		java.time.LocalDateTime startTime = java.time.LocalDateTime.now();
+		java.time.LocalDateTime endTime = java.time.LocalDateTime.now();
+		execution = new JobExecution(3L, new org.springframework.batch.core.job.JobInstance(1L, "job1"), new JobParametersBuilder().addString("foo", "bar").addLong("foo2", 0L).toJobParameters());
 		execution.setExitStatus(ExitStatus.COMPLETED);
 		execution.setStartTime(startTime);
 		execution.setEndTime(endTime);
-		execution.setLastUpdated(new Date());
+		execution.setLastUpdated(java.time.LocalDateTime.now());
 
-		StepExecution stepExecution = new StepExecution("s1", execution);
-		stepExecution.setLastUpdated(new Date());
-		stepExecution.setId(1l);
+		StepExecution stepExecution = new StepExecution(1l, "s1", execution);
+		stepExecution.setLastUpdated(java.time.LocalDateTime.now());
 		execution.addStepExecutions(Arrays.asList(stepExecution));
 	}
 
@@ -83,12 +81,12 @@ public class BatchJobInstancesControllerIntegrationTests extends AbstractControl
 
 		mockMvc.perform(
 				get("/batch/instances/0").accept(MediaType.APPLICATION_JSON)).andDo(print()).andExpect(status().isOk())
-				.andExpect(jsonPath("$.jobInstanceInfoResource.instanceId").value(0))
-				.andExpect(jsonPath("$.jobInstanceInfoResource.jobName").value("job1"))
-				.andExpect(jsonPath("$.jobInstanceInfoResource.jobExecutions", Matchers.hasSize(1)))
-				.andExpect(jsonPath("$.jobInstanceInfoResource.jobExecutions[0].executionId").value(3))
-				.andExpect(jsonPath("$.jobInstanceInfoResource.jobExecutions[0].stepExecutions", Matchers.hasSize(1)))
-				.andExpect(jsonPath("$.jobInstanceInfoResource.jobExecutions[0].stepExecutions[0].stepName").value("s1"));
+				.andExpect(jsonPath("$.instanceId").value(0))
+				.andExpect(jsonPath("$.jobName").value("job1"))
+				.andExpect(jsonPath("$.jobExecutions", Matchers.hasSize(1)))
+				.andExpect(jsonPath("$.jobExecutions[0].executionId").value(3))
+				.andExpect(jsonPath("$.jobExecutions[0].stepExecutions", Matchers.hasSize(1)))
+				.andExpect(jsonPath("$.jobExecutions[0].stepExecutions[0].stepName").value("s1"));
 	}
 
 	@Test
@@ -99,9 +97,9 @@ public class BatchJobInstancesControllerIntegrationTests extends AbstractControl
 		mockMvc.perform(
 				get("/batch/instances").param("jobname", "job1").param("startJobInstance", "0").param("pageSize", "20").accept(
 						MediaType.APPLICATION_JSON)).andDo(print()).andExpect(status().isOk())
-				.andExpect(jsonPath("$.pagedResources.content", Matchers.hasSize(2)))
-				.andExpect(jsonPath("$.pagedResources.content[*].instanceId", contains(0, 3)))
-				.andExpect(jsonPath("$.pagedResources.content[*].jobName", contains("job1", "job1")));
+				.andExpect(jsonPath("$.content", Matchers.hasSize(2)))
+				.andExpect(jsonPath("$.content[*].instanceId", contains(0, 3)))
+				.andExpect(jsonPath("$.content[*].jobName", contains("job1", "job1")));
 	}
 
 	@Test
@@ -110,6 +108,6 @@ public class BatchJobInstancesControllerIntegrationTests extends AbstractControl
 
 		mockMvc.perform(
 				get("/batch/instances/100").accept(MediaType.APPLICATION_JSON)).andExpect(status().isNotFound())
-				.andExpect(jsonPath("$[1][0].message", Matchers.is("Batch Job instance with the id 100 doesn't exist")));
+				.andExpect(jsonPath("$[0].message", Matchers.is("Batch Job instance with the id 100 doesn't exist")));
 	}
 }

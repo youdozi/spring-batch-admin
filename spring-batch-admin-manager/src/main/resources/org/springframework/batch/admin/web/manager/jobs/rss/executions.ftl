@@ -6,7 +6,7 @@
 	<description>Recent and Current Job Executions</description>
 	<#if jobExecutions?? && jobExecutions?size!=0>
 		<#if jobExecutions[0].jobExecution.endTime??>
-			<#assign pubdate>${jobExecutions[0].jobExecution.endTime?string("yyyy-MM-dd'T'HH:mm:ssZ")}</#assign>
+			<#assign pubdate>${jobExecutions[0].endDate?string("yyyy-MM-dd'T'HH:mm:ssZ")}</#assign>
 		<#else>
 			<#assign pubdate>${currentTime?string("yyyy-MM-dd'T'HH:mm:ssZ")}</#assign>
 		</#if>
@@ -17,7 +17,7 @@
 				<#assign execution_url>${baseUrl}<@spring.url relativeUrl="${servletPath}/jobs/executions/${execution.id?c}"/></#assign>
 				<link>${execution_url}</link>
 				<#if execution.jobExecution.endTime??>
-					<#assign pubdate>${execution.jobExecution.endTime?string("yyyy-MM-dd'T'HH:mm:ssZ")}</#assign>
+					<#assign pubdate>${execution.endDate?string("yyyy-MM-dd'T'HH:mm:ssZ")}</#assign>
 				<#else>
 					<#assign pubdate>${currentTime?string("yyyy-MM-dd'T'HH:mm:ssZ")}</#assign>
 				</#if>

@@ -19,6 +19,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.HashMap;
 import java.util.TimeZone;
 
@@ -28,6 +29,7 @@ import org.springframework.batch.admin.domain.JobExecutionInfo;
 import org.springframework.batch.admin.domain.StepExecutionInfo;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.test.MetaDataInstanceFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -50,8 +52,11 @@ public class JobExecutionViewTests extends AbstractManagerViewTests {
 
 	@Test
 	public void testLaunchViewWithJobExecution() throws Exception {
-		JobExecution jobExecution = MetaDataInstanceFactory.createJobExecutionWithStepExecutions(123L, Arrays.asList(
-				"foo", "bar"));
+		JobExecution jobExecution = MetaDataInstanceFactory.createJobExecution(123L);
+		for (String name : List.of(
+				"foo", "bar")) {
+			jobExecution.addStepExecution(new StepExecution(1234L + jobExecution.getStepExecutions().size(), name, jobExecution));
+		}
 		model.put("jobExecutionInfo", new JobExecutionInfo(jobExecution, TimeZone.getTimeZone("GMT")));
 		model.put("stepExecutionInfos", Arrays.asList(new StepExecutionInfo(jobExecution.getStepExecutions().iterator()
 				.next(), TimeZone.getTimeZone("GMT")), new StepExecutionInfo("job", 123L, "bar", TimeZone.getTimeZone("GMT"))));
@@ -68,7 +73,7 @@ public class JobExecutionViewTests extends AbstractManagerViewTests {
 
 	@Test
 	public void testLaunchViewWithNotRestartable() throws Exception {
-		JobExecution execution = MetaDataInstanceFactory.createJobExecution("job", 12L, 123L, "foo=bar");
+		JobExecution execution = MetaDataInstanceFactory.createJobExecution("job", 12L, 123L, new org.springframework.batch.core.job.parameters.JobParametersBuilder().addString("foo", "bar").toJobParameters());
 		execution.setStatus(BatchStatus.STARTED);
 		model.put("jobExecutionInfo", new JobExecutionInfo(execution, TimeZone.getTimeZone("GMT")));
 		view.render(model, request, response);
@@ -80,7 +85,7 @@ public class JobExecutionViewTests extends AbstractManagerViewTests {
 
 	@Test
 	public void testLaunchViewWithStopped() throws Exception {
-		JobExecution execution = MetaDataInstanceFactory.createJobExecution("job", 12345L, 1233456L, "foo=bar");
+		JobExecution execution = MetaDataInstanceFactory.createJobExecution("job", 12345L, 1233456L, new org.springframework.batch.core.job.parameters.JobParametersBuilder().addString("foo", "bar").toJobParameters());
 		execution.setStatus(BatchStatus.STOPPED);
 		model.put("jobExecutionInfo", new JobExecutionInfo(execution, TimeZone.getTimeZone("GMT")));
 		view.render(model, request, response);
@@ -94,7 +99,7 @@ public class JobExecutionViewTests extends AbstractManagerViewTests {
 
 	@Test
 	public void testLaunchViewWithAbandonable() throws Exception {
-		JobExecution execution = MetaDataInstanceFactory.createJobExecution("job", 12L, 123L, "foo=bar");
+		JobExecution execution = MetaDataInstanceFactory.createJobExecution("job", 12L, 123L, new org.springframework.batch.core.job.parameters.JobParametersBuilder().addString("foo", "bar").toJobParameters());
 		execution.setStatus(BatchStatus.STOPPING);
 		model.put("jobExecutionInfo", new JobExecutionInfo(execution, TimeZone.getTimeZone("GMT")));
 		view.render(model, request, response);

@@ -48,7 +48,7 @@ public class JobExecutionsRssViewTests extends AbstractManagerViewTests {
 	@Test
 	public void testLaunchedJobExecutions() throws Exception {
 		JobExecution jobExecution = MetaDataInstanceFactory.createJobExecution();
-		jobExecution.setEndTime(new Date());
+		jobExecution.setEndTime(java.time.LocalDateTime.now());
 		model.put("baseUrl", "http://localhost:8080/springsource");
 		model.put("jobExecutions", Arrays.asList(new JobExecutionInfo(jobExecution, TimeZone.getTimeZone("GMT"))));
 		model.put("currentTime", new Date());
@@ -64,7 +64,7 @@ public class JobExecutionsRssViewTests extends AbstractManagerViewTests {
 	public void testUnfinishedJobExecutions() throws Exception {
 		JobExecution jobExecution1 = MetaDataInstanceFactory.createJobExecution();
 		JobExecution jobExecution2 = MetaDataInstanceFactory.createJobExecution(13L);
-		jobExecution2.setEndTime(new Date());
+		jobExecution2.setEndTime(java.time.LocalDateTime.now());
 		model.put("baseUrl", "http://localhost:8080/springsource");
 		model.put("jobExecutions", Arrays.asList(new JobExecutionInfo(jobExecution1,
 				TimeZone.getTimeZone("GMT")), new JobExecutionInfo(jobExecution2,

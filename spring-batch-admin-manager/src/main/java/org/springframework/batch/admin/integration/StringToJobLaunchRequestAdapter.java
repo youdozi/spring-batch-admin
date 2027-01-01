@@ -50,6 +50,10 @@ public class StringToJobLaunchRequestAdapter implements InitializingBean {
 
 	private JobLocator jobLocator;
 
+	public void setJobRegistry(org.springframework.batch.core.configuration.JobRegistry registry) {
+		this.jobLocator = registry::getJob;
+	}
+
 	private JobParametersConverter converter = new DefaultJobParametersConverter();
 
 	private static String PATTERN = "([\\w-_]*)(\\[(.*)\\]|.*)";

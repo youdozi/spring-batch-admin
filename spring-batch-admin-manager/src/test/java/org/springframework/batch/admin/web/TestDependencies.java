@@ -19,7 +19,7 @@ import static org.mockito.Mockito.mock;
 
 import org.springframework.batch.admin.service.FileService;
 import org.springframework.batch.admin.service.JobService;
-import org.springframework.batch.core.configuration.ListableJobLocator;
+import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -38,8 +38,8 @@ public class TestDependencies {
 	}
 
 	@Bean
-	public ListableJobLocator jobLocator () {
-		return mock(ListableJobLocator.class);
+	public JobRegistry batchAdminJobRegistry() {
+		return mock(JobRegistry.class);
 	}
 
 	@Bean

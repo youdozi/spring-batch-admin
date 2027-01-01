@@ -23,6 +23,8 @@ import org.springframework.batch.admin.domain.NoSuchBatchJobException;
 import org.springframework.batch.admin.domain.NoSuchBatchJobInstanceException;
 import org.springframework.batch.admin.service.NoSuchStepExecutionException;
 import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
+import org.springframework.batch.core.converter.JobParametersConversionException;
+import org.springframework.batch.core.launch.NoSuchJobException;
 import org.springframework.batch.core.launch.JobExecutionNotRunningException;
 import org.springframework.batch.core.launch.NoSuchJobExecutionException;
 import org.springframework.batch.core.launch.JobExecutionAlreadyRunningException;
@@ -147,9 +149,9 @@ public class RestControllerAdvice {
 	}
 
 	@ResponseBody
-	@ExceptionHandler
+	@ExceptionHandler({NoSuchBatchJobException.class, NoSuchJobException.class})
 	@ResponseStatus(HttpStatus.NOT_FOUND)
-	public List<RestError> onNoSuchJobException(NoSuchBatchJobException e) {
+	public List<RestError> onNoSuchJobException(Exception e) {
 		String logref = logDebug(e);
 		return List.of(new RestError(logref, e.getMessage()));
 	}
@@ -163,9 +165,9 @@ public class RestControllerAdvice {
 	}
 
 	@ResponseBody
-	@ExceptionHandler
+	@ExceptionHandler({InvalidJobParametersException.class, JobParametersConversionException.class})
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
-	public List<RestError> onJobParametersInvalidException(InvalidJobParametersException e) {
+	public List<RestError> onJobParametersInvalidException(Exception e) {
 		String logref = logDebug(e);
 		return List.of(new RestError(logref, e.getMessage()));
 	}

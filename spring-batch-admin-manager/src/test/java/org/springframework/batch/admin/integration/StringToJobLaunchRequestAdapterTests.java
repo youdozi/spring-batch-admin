@@ -31,9 +31,9 @@ public class StringToJobLaunchRequestAdapterTests {
 
 	@Before
 	public void init() throws Exception {
-		jobRegistry.register(new ReferenceJobFactory(new SimpleJob("foo")));
-		jobRegistry.register(new ReferenceJobFactory(new SimpleJob("foo-bar")));
-		adapter.setJobLocator(jobRegistry);
+		jobRegistry.register(new SimpleJob("foo"));
+		jobRegistry.register(new SimpleJob("foo-bar"));
+		adapter.setJobLocator(jobRegistry::getJob);
 	}
 
 	@Test
@@ -52,7 +52,7 @@ public class StringToJobLaunchRequestAdapterTests {
 	public void testJobParameter() throws Exception {
 		JobLaunchRequest request = adapter.adapt("foo[bar=spam]");
 		assertEquals("foo", request.getJob().getName());
-		assertEquals(1, request.getJobParameters().getParameters().size());
+		assertEquals(1, request.getJobParameters().parameters().size());
 		assertEquals("spam", request.getJobParameters().getString("bar"));
 	}
 
@@ -60,9 +60,9 @@ public class StringToJobLaunchRequestAdapterTests {
 	public void testJobParameters() throws Exception {
 		JobLaunchRequest request = adapter.adapt("foo[bar=spam,count(long)=123]");
 		assertEquals("foo", request.getJob().getName());
-		assertEquals(2, request.getJobParameters().getParameters().size());
+		assertEquals(2, request.getJobParameters().parameters().size());
 		assertEquals("spam", request.getJobParameters().getString("bar"));
-		assertEquals(123l, request.getJobParameters().getLong("count").intValue());
+		assertEquals(123l, Long.parseLong(request.getJobParameters().getString("count(long)")));
 	}
 
 }

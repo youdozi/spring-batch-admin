@@ -64,7 +64,7 @@ public class RestartJobIntegrationTests {
 
 	@Autowired
 	public void initializeTestUtils(JobRepository jobRepository, DataSource dataSource) {
-		jobRepositoryTestUtils = new JobRepositoryTestUtils(jobRepository, dataSource);
+		jobRepositoryTestUtils = new JobRepositoryTestUtils(jobRepository);
 	}
 
 	@Rule

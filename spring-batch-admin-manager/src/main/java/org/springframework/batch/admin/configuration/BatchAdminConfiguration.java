@@ -62,10 +62,10 @@ public class BatchAdminConfiguration {
 	}
 
 	@Bean
-	WebMvcConfigurer batchAdminWebMvc(
-			@Qualifier("pageableResolver") HateoasPageableHandlerMethodArgumentResolver pageable,
-			@Qualifier("sortResolver") HateoasSortHandlerMethodArgumentResolver sort,
-			@Qualifier("pagedResourcesAssemblerArgumentResolver") PagedResourcesAssemblerArgumentResolver assembler, BeanFactory beanFactory) {
+	WebMvcConfigurer batchAdminWebMvc(BeanFactory beanFactory) {
+		var sort = new HateoasSortHandlerMethodArgumentResolver();
+		var pageable = new HateoasPageableHandlerMethodArgumentResolver(sort);
+		var assembler = new PagedResourcesAssemblerArgumentResolver(pageable);
 		return new WebMvcConfigurer() {
 
 			@Override

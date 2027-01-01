@@ -37,7 +37,7 @@ public class SimpleWriter implements ItemWriter<Lead> {
 	 * 
 	 * @see ItemWriter#write(List)
 	 */
-	public void write(List<? extends Lead> items) throws Exception {
+	public void write(org.springframework.batch.infrastructure.item.Chunk<? extends Lead> items) throws Exception {
 		for (Lead value : items) {
 			String sales = value.getSalesRep();
 			if (sales != null && !sales.equals("Nobody")) {

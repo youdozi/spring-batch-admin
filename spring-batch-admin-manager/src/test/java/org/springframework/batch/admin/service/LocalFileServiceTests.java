@@ -104,7 +104,6 @@ public class LocalFileServiceTests {
 
 	@Test
 	public void testGetFilesEmpty() throws Exception {
-		service.setResourceLoader(new DefaultResourceLoader());
 		service.afterPropertiesSet();
 		List<FileInfo> uploaded = service.getFiles(0, 20);
 		assertEquals(0, uploaded.size());
@@ -112,7 +111,6 @@ public class LocalFileServiceTests {
 
 	@Test
 	public void testGetFilesNotEmpty() throws Exception {
-		service.setResourceLoader(new DefaultResourceLoader());
 		service.afterPropertiesSet();
 		service.createFile("foo");
 		service.createFile("bar");
@@ -124,7 +122,6 @@ public class LocalFileServiceTests {
 
 	@Test
 	public void testGetFilesSerializable() throws Exception {
-		service.setResourceLoader(new DefaultResourceLoader());
 		service.afterPropertiesSet();
 		service.createFile("foo");
 		service.createFile("bar");
@@ -137,7 +134,6 @@ public class LocalFileServiceTests {
 
 	@Test
 	public void testGetFilesPagination() throws Exception {
-		service.setResourceLoader(new DefaultResourceLoader());
 		service.afterPropertiesSet();
 		service.createFile("foo");
 		service.createFile("bar");
@@ -149,7 +145,6 @@ public class LocalFileServiceTests {
 
 	@Test
 	public void testGetFilesShortPath() throws Exception {
-		service.setResourceLoader(new DefaultResourceLoader());
 		service.afterPropertiesSet();
 		service.createFile("foo.20100505.123000");
 		service.createFile("foo.20100505.123001");
@@ -165,14 +160,12 @@ public class LocalFileServiceTests {
 
 	@Test
 	public void testCount() throws Exception {
-		service.setResourceLoader(new DefaultResourceLoader());
 		service.afterPropertiesSet();
 		assertEquals(0, service.countFiles());
 	}
 
 	@Test
 	public void testDeleteAll() throws Exception {
-		service.setResourceLoader(new DefaultResourceLoader());
 		service.createFile("spam");
 		assertEquals(1, service.getFiles(0, 20).size());
 		service.afterPropertiesSet();

@@ -10,14 +10,14 @@
 
 	<service-activator input-channel="job-restarts" output-channel="job-requests">
 		<beans:bean class="org.springframework.batch.admin.integration.JobNameToJobRestartRequestAdapter">
-			<beans:property name="jobLocator" ref="jobRegistry" />
-			<beans:property name="jobExplorer" ref="jobExplorer" />
+			<beans:property name="jobRegistry" ref="jobRegistry" />
+			<beans:property name="jobExplorer" ref="jobRepository" />
 		</beans:bean>
 	</service-activator>
 
 	<service-activator input-channel="job-launches" output-channel="job-requests">
 		<beans:bean class="org.springframework.batch.admin.integration.StringToJobLaunchRequestAdapter">
-			<beans:property name="jobLocator" ref="jobRegistry" />
+			<beans:property name="jobRegistry" ref="jobRegistry" />
 		</beans:bean>
 	</service-activator>
 

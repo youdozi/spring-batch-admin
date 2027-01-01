@@ -45,6 +45,10 @@ public class JobNameToJobRestartRequestAdapter {
 
 	private JobLocator jobLocator;
 
+	public void setJobRegistry(org.springframework.batch.core.configuration.JobRegistry registry) {
+		this.jobLocator = registry::getJob;
+	}
+
 	private JobExplorer jobExplorer;
 
 	public void setJobLocator(JobLocator jobLocator) {

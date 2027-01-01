@@ -66,7 +66,7 @@ public class JobLaunchIntegrationTests {
 		JobExecution result = (JobExecution) gateway.sendAndReceive(jobLaunchRequest);
 
 		assertNotNull("Gateway timeout waiting for job execution", result);
-		assertEquals(BatchStatus.COMPLETED, result.getStatus());
+		assertEquals(result.getAllFailureExceptions().toString(), BatchStatus.COMPLETED, result.getStatus());
 
 
 	}

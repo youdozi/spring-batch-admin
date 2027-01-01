@@ -77,9 +77,9 @@ public class StepExecutionJsonViewTests extends AbstractManagerViewTests {
 		JsonWrapper wrapper = new JsonWrapper(content);
 		assertEquals(0, wrapper.get("stepExecution.commitCount"));
 		assertEquals("http://localhost:8080/springsource/jobs/executions/123.json", wrapper.get("jobExecution.resource"));
-		assertEquals(stepExecution.getId(), wrapper.get("stepExecution.id", Long.class));
+		assertEquals(stepExecution.getId(), wrapper.get("stepExecution.id", Long.class).longValue());
 		assertEquals(stepExecution.getJobExecution().getStatus().toString(), wrapper.get("jobExecution.status"));
-		assertEquals(stepExecution.getJobExecutionId(), wrapper.get("jobExecution.id", Long.class));
+		assertEquals(stepExecution.getJobExecutionId(), wrapper.get("jobExecution.id", Long.class).longValue());
 	}
 
 }

@@ -32,7 +32,7 @@ public class ExampleItemWriter implements ItemWriter<Object> {
 	 * @see ItemWriter#write(List)
 	 */
 	@Override
-	public void write(List<? extends Object> data) throws Exception {
+	public void write(org.springframework.batch.infrastructure.item.Chunk<? extends Object> data) throws Exception {
 		log.info(data);
 	}
 

@@ -106,11 +106,8 @@ public class ContentTypeInterceptor implements HandlerInterceptor, BeanFactoryAw
 			if (modelAndView.isReference()) {
 
 				String viewName = modelAndView.getViewName();
-				if (viewName.contains(".")) {
-					viewName = viewName.substring(0, viewName.lastIndexOf("."));
-				}
-
-				String newViewName = viewName + "." + extension;
+				String suffix = "." + extension;
+				String newViewName = viewName.endsWith(suffix) ? viewName : viewName + suffix;
 				if (beanFactory == null || beanFactory.containsBean(newViewName)) {
 					// Adding a suffix only makes sense for bean name resolution
 					modelAndView.setViewName(newViewName);

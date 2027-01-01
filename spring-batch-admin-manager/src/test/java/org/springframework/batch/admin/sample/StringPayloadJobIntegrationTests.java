@@ -51,7 +51,7 @@ public class StringPayloadJobIntegrationTests {
 		TestMessagingGateway gateway = new TestMessagingGateway(requests, replies);
 
 		JobExecution result = (JobExecution) gateway.sendAndReceive("staging[input.file=classpath:data/test.txt,foo=bar]");
- 		assertEquals(BatchStatus.COMPLETED, result.getStatus());
+		assertEquals(result.getAllFailureExceptions().toString(), BatchStatus.COMPLETED, result.getStatus());
 
 	}
 

@@ -43,6 +43,15 @@ public class HomeControllerTests {
 
 	private StaticApplicationContext context = new StaticApplicationContext();
 
+	private void discoverMappings() throws Exception {
+		var mapping = new org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping();
+		mapping.setApplicationContext(context);
+		context.getBeanFactory().registerSingleton("requestMappingHandlerMapping", mapping);
+		mapping.afterPropertiesSet();
+		metaData.afterPropertiesSet();
+		metaData.afterSingletonsInstantiated();
+	}
+
 	@Before
 	public void init() {
 		metaData.setApplicationContext(context);
@@ -51,7 +60,7 @@ public class HomeControllerTests {
 	@Test
 	public void testVanillaMapping() throws Exception {
 		context.registerSingleton("controller", VanillaController.class);
-		metaData.afterPropertiesSet();
+		discoverMappings();
 		assertTrue(metaData.getUrlPatterns().contains("/list/{id}"));
 		assertEquals(1, metaData.getUrlPatterns().size());
 	}
@@ -108,14 +117,14 @@ public class HomeControllerTests {
 	@Test(expected=IllegalStateException.class)
 	public void testDuplicateMapping() throws Exception {
 		context.registerSingleton("vanilla", VanillaController.class);
-		context.registerSingleton("form", FormController.class);
-		metaData.afterPropertiesSet();
+		context.registerSingleton("form", VanillaController.class);
+		discoverMappings();
 	}
 
 	@Test
 	public void testSuffixMapping() throws Exception {
 		context.registerSingleton("controller", SuffixController.class);
-		metaData.afterPropertiesSet();
+		discoverMappings();
 		assertTrue(metaData.getUrlPatterns().contains("/list.html"));
 		assertEquals(1, metaData.getUrlPatterns().size());
 	}
@@ -123,7 +132,7 @@ public class HomeControllerTests {
 	@Test
 	public void testNestedResourceMapping() throws Exception {
 		context.registerSingleton("controller", NestedResourceController.class);
-		metaData.afterPropertiesSet();
+		discoverMappings();
 		assertTrue(metaData.getUrlPatterns().contains("/list/{id}/foo/{name}"));
 		assertEquals(1, metaData.getUrlPatterns().size());
 	}
@@ -131,7 +140,7 @@ public class HomeControllerTests {
 	@Test
 	public void testTypeMapping() throws Exception {
 		context.registerSingleton("controller", TypeMappingController.class);
-		metaData.afterPropertiesSet();
+		discoverMappings();
 		assertTrue(metaData.getUrlPatterns().contains("/list/{id}/foo/{name}"));
 		assertEquals(2, metaData.getUrlPatterns().size());
 	}
@@ -139,7 +148,7 @@ public class HomeControllerTests {
 	@Test
 	public void testTypeMappingWithDefault() throws Exception {
 		context.registerSingleton("controller", TypeMappingWithDefaultController.class);
-		metaData.afterPropertiesSet();
+		discoverMappings();
 		assertTrue(metaData.getUrlPatterns().contains("/list/{id}"));
 		assertEquals(1, metaData.getUrlPatterns().size());
 	}
@@ -147,7 +156,7 @@ public class HomeControllerTests {
 	@Test
 	public void testAdapter() throws Exception {
 		context.registerSingleton("controller", VanillaController.class);
-		metaData.afterPropertiesSet();
+		discoverMappings();
 		MockHttpServletRequest request = new MockHttpServletRequest();
 		ModelMap model = new ModelMap();
 		metaData.getResources(request, model);
@@ -161,7 +170,7 @@ public class HomeControllerTests {
 	@Test
 	public void testAdapterWithMultipleMethods() throws Exception {
 		context.registerSingleton("controller", FormController.class);
-		metaData.afterPropertiesSet();
+		discoverMappings();
 		MockHttpServletRequest request = new MockHttpServletRequest();
 		ModelMap model = new ModelMap();
 		metaData.getResources(request, model);
@@ -177,7 +186,7 @@ public class HomeControllerTests {
 	@Test
 	public void testAdapterWithMultipleMethodsAndDifferentMapping() throws Exception {
 		context.registerSingleton("controller", MultiMethodController.class);
-		metaData.afterPropertiesSet();
+		discoverMappings();
 		MockHttpServletRequest request = new MockHttpServletRequest();
 		ModelMap model = new ModelMap();
 		metaData.getResources(request, model);

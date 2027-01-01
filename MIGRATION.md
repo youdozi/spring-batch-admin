@@ -89,9 +89,7 @@ that will shut down once your job is complete.
 ## Spring Boot 4
 
 The Boot sample uses JDK 21, Spring Boot 4.2.1 and its managed Spring Batch 6.1.1.
-To build the application with Maven 3.9+, run `mvn package` once the test suite
-has been migrated. For a local runtime check of the migration in progress, build
-the executable sample with `mvn -Dmaven.test.skip=true package`.
+Build and run the complete test suite with `mvn clean verify` using Maven 3.9 or later.
 
 Copy `spring-batch-admin-sample/target/spring-batch-admin-sample-2.0.0.BUILD-SNAPSHOT.jar`
 outside the Maven build directory before running it. Start the copy with
@@ -132,10 +130,17 @@ Restart uses the stored identifying parameters for the selected execution.
 The sample runs jobs synchronously with its default operator; hosts can
 configure their own Batch task executor.
 
-This migration still has legacy fixtures to replace before a standard build
-is green. The old sample WAR bootstrap, JSR-352 jobs, dynamic XML job uploads,
-HTTP Invoker remote steps and automatic JMX and Integration bootstrap imports
-are outside the verified Boot entry point. Existing consumers of these entry
-points need a port before moving to the Boot configuration.
+The legacy sample WAR and its separate servlet/root XML contexts are retired.
+Run the executable Boot sample or import `@EnableBatchAdmin` in a Boot web
+application. JSR-352 jobs must be rewritten as Spring Batch jobs and registered
+as Spring beans. The configuration upload routes `/configuration` and
+`/job-configuration` return HTTP 410 in the Admin web context. Deploy job
+configuration as part of the application.
 
-
+HTTP Invoker remote steps are retired. Migrate those jobs to a supported
+Spring Batch remote partitioning or messaging configuration before moving them
+to this version. The Boot annotation does not automatically import the legacy
+JMX or Spring Integration graphs. Existing users can explicitly configure
+`BatchMBeanExporter` with the current JobService, or wire an Integration
+`JobLaunchingMessageHandler` to their Batch 6 JobOperator. The old dynamic
+configuration loader is outside the supported web entry point.

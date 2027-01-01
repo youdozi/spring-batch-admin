@@ -11,6 +11,11 @@
 	<description>Domain objects as well as serialization utilities used by Spring Batch Admin's REST endpoints.</description>
 	<dependencies>
 		<dependency>
+			<groupId>tools.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<groupId>org.springframework.batch</groupId>
 			<artifactId>spring-batch-core</artifactId>
 		</dependency>

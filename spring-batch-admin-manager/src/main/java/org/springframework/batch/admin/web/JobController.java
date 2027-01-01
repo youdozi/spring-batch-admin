@@ -125,9 +125,8 @@ public class JobController {
 		launchRequest.setJobName(jobName);
 		String params = launchRequest.jobParameters;
 
-		JobParameters jobParameters = jobParametersExtractor.fromString(params);
-
 		try {
+			JobParameters jobParameters = jobParametersExtractor.fromString(params);
 			JobExecution jobExecution = jobService.launch(jobName, jobParameters);
 			model.addAttribute(new JobExecutionInfo(jobExecution, timeZone));
 		}
@@ -143,7 +142,7 @@ public class JobController {
 		catch (JobInstanceAlreadyCompleteException e) {
 			errors.reject("job.already.complete", "A job with this name and parameters already completed successfully.");
 		}
-		catch (InvalidJobParametersException e) {
+		catch (InvalidJobParametersException | org.springframework.batch.core.converter.JobParametersConversionException e) {
 			errors.reject("job.parameters.invalid", "The job parameters are invalid according to the configuration.");
 		}
 

@@ -44,14 +44,14 @@ public class JobExecutionInfoResourceRunningJobSerializationTests extends Abstra
 		new JsonPathExpectationsHelper("$.exitStatus.exitCode").assertValue(json, "UNKNOWN");
 		new JsonPathExpectationsHelper("$.exitStatus.exitDescription").assertValue(json, "");
 		new JsonPathExpectationsHelper("$.exitStatus.running").assertValue(json, true);
-		new JsonPathExpectationsHelper("$.jobConfigurationName").assertValue(json, "configName.xml");
+		new JsonPathExpectationsHelper("$.jobConfigurationName").assertValue(json, (Object) null);
 		new JsonPathExpectationsHelper("$.jobId").assertValue(json, 1);
-		new JsonPathExpectationsHelper("$.jobParameters.parameters['foo'].identifying").assertValue(json, true);
-		new JsonPathExpectationsHelper("$.jobParameters.parameters['foo'].type").assertValue(json, "STRING");
-		new JsonPathExpectationsHelper("$.jobParameters.parameters['foo'].value").assertValue(json, "bar");
-		new JsonPathExpectationsHelper("$.jobParameters.parameters['baz'].identifying").assertValue(json, false);
-		new JsonPathExpectationsHelper("$.jobParameters.parameters['baz'].type").assertValue(json, "DOUBLE");
-		new JsonPathExpectationsHelper("$.jobParameters.parameters['baz'].value").assertValue(json, 3.0);
+		new JsonPathExpectationsHelper("$.jobParameters.parameters[?(@.name == 'foo')].identifying").assertValue(json, true);
+		new JsonPathExpectationsHelper("$.jobParameters.parameters[?(@.name == 'foo')].type").assertValue(json, "java.lang.String");
+		new JsonPathExpectationsHelper("$.jobParameters.parameters[?(@.name == 'foo')].value").assertValue(json, "bar");
+		new JsonPathExpectationsHelper("$.jobParameters.parameters[?(@.name == 'baz')].identifying").assertValue(json, false);
+		new JsonPathExpectationsHelper("$.jobParameters.parameters[?(@.name == 'baz')].type").assertValue(json, "java.lang.Double");
+		new JsonPathExpectationsHelper("$.jobParameters.parameters[?(@.name == 'baz')].value").assertValue(json, 3.0);
 		new JsonPathExpectationsHelper("$.lastUpdated").assertValue(json, "1969-12-31T18:00:03.000-06:00");
 		new JsonPathExpectationsHelper("$.name").assertValue(json, "job1");
 		new JsonPathExpectationsHelper("$.restartable").assertValue(json, false);
@@ -59,36 +59,36 @@ public class JobExecutionInfoResourceRunningJobSerializationTests extends Abstra
 		new JsonPathExpectationsHelper("$.status").assertValue(json, "STARTED");
 		new JsonPathExpectationsHelper("$.stepExecutionCount").assertValue(json, 1);
 		new JsonPathExpectationsHelper("$.stoppable").assertValue(json, true);
-		new JsonPathExpectationsHelper("$.timeZone[1]").assertValue(json, "America/Chicago");
+		new JsonPathExpectationsHelper("$.timeZone").assertValue(json, "America/Chicago");
 		new JsonPathExpectationsHelper("$.version").assertValue(json, 1);
 
 		new JsonPathExpectationsHelper("$.stepExecutions").assertValueIsArray(json);
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].commitCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].endTime").assertValue(json, "N/A");
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].exitStatus.exitCode").assertValue(json, "EXECUTING");
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].exitStatus.exitDescription").assertValue(json, "");
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].exitStatus.running").assertValue(json, true);
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].filterCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].executionId").assertValue(json, 3);
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].processSkipCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].readCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].readSkipCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].rollbackCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].startTime").assertValue(json, "1969-12-31T18:00:01.000-06:00");
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].status").assertValue(json, "STARTED");
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].stepName").assertValue(json, "step1");
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].terminateOnly").assertValue(json, false);
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].writeCount").assertValue(json, 0);
-		new JsonPathExpectationsHelper("$.stepExecutions[1].[0].writeSkipCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.stepExecutions[0].commitCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.stepExecutions[0].endTime").assertValue(json, "N/A");
+		new JsonPathExpectationsHelper("$.stepExecutions[0].exitStatus.exitCode").assertValue(json, "EXECUTING");
+		new JsonPathExpectationsHelper("$.stepExecutions[0].exitStatus.exitDescription").assertValue(json, "");
+		new JsonPathExpectationsHelper("$.stepExecutions[0].exitStatus.running").assertValue(json, true);
+		new JsonPathExpectationsHelper("$.stepExecutions[0].filterCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.stepExecutions[0].executionId").assertValue(json, 3);
+		new JsonPathExpectationsHelper("$.stepExecutions[0].processSkipCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.stepExecutions[0].readCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.stepExecutions[0].readSkipCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.stepExecutions[0].rollbackCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.stepExecutions[0].startTime").assertValue(json, "1969-12-31T18:00:01.000-06:00");
+		new JsonPathExpectationsHelper("$.stepExecutions[0].status").assertValue(json, "STARTED");
+		new JsonPathExpectationsHelper("$.stepExecutions[0].stepName").assertValue(json, "step1");
+		new JsonPathExpectationsHelper("$.stepExecutions[0].terminateOnly").assertValue(json, false);
+		new JsonPathExpectationsHelper("$.stepExecutions[0].writeCount").assertValue(json, 0);
+		new JsonPathExpectationsHelper("$.stepExecutions[0].writeSkipCount").assertValue(json, 0);
 	}
 
 	@Override
 	public void assertObject(JobExecutionInfoResource jobExecutionInfoResource) throws Exception {
-		assertEquals("{foo=bar, baz=3.0}", jobExecutionInfoResource.getJobParameters().toString());
+		assertEquals("bar", jobExecutionInfoResource.getJobParameters().getString("foo"));
 		assertEquals(2, jobExecutionInfoResource.getJobParameters().parameters().size());
 		assertEquals("bar", jobExecutionInfoResource.getJobParameters().getString("foo"));
 		assertEquals(true, jobExecutionInfoResource.getJobParameters().getParameter("foo").identifying());
-		assertEquals("3.0", jobExecutionInfoResource.getJobParameters().getString("baz"));
+		assertEquals(Double.valueOf(3), jobExecutionInfoResource.getJobParameters().getDouble("baz"));
 		assertEquals(false, jobExecutionInfoResource.getJobParameters().getParameter("baz").identifying());
 		assertEquals("job1", jobExecutionInfoResource.getName());
 		assertEquals("1969-12-31T18:00:01.000-06:00", jobExecutionInfoResource.getStartTime());

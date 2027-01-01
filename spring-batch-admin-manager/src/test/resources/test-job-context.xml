@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch-2.2.xsd
+	xsi:schemaLocation="http://www.springframework.org/schema/batch http://www.springframework.org/schema/batch/spring-batch.xsd
 		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
 		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd"
 	xmlns:context="http://www.springframework.org/schema/context">
@@ -9,7 +9,7 @@
 		<step id="step1-master" parent="partitionStep" />
 	</job>
 
-	<bean id="partitionStep" class="org.springframework.batch.core.partition.support.PartitionStep">
+	<bean id="partitionStep" class="org.springframework.batch.core.partition.PartitionStep">
 		<property name="jobRepository" ref="jobRepository" />
 		<property name="partitionHandler">
 			<bean class="org.springframework.batch.core.partition.support.TaskExecutorPartitionHandler">
