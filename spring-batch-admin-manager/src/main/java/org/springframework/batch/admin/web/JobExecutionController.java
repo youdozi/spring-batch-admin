@@ -314,7 +314,7 @@ public class JobExecutionController {
 
 	}
 
-	@RequestMapping(value = "/jobs/executions/{jobExecutionId}", method = RequestMethod.GET)
+	@RequestMapping(value = {"/jobs/executions/{jobExecutionId}", "/jobs/executions/{jobExecutionId}.json"}, method = RequestMethod.GET)
 	public String detail(Model model, @PathVariable Long jobExecutionId, @ModelAttribute("date") Date date,
 			Errors errors) {
 

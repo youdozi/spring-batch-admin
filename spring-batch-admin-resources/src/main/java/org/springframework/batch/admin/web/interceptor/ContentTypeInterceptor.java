@@ -93,7 +93,10 @@ public class ContentTypeInterceptor implements HandlerInterceptor, BeanFactoryAw
 		}
 
 		String pathInfo = request.getPathInfo();
-		String path = pathInfo==null ? "" : pathInfo.substring(pathInfo.lastIndexOf('/') + 1);
+		if (pathInfo == null) {
+			pathInfo = request.getServletPath();
+		}
+		String path = pathInfo.substring(pathInfo.lastIndexOf('/') + 1);
 		if (!path.contains(".")) {
 			return;
 		}

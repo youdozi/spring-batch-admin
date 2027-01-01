@@ -41,7 +41,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.handler.BeanNameUrlHandlerMapping;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import org.springframework.beans.factory.SmartInitializingSingleton;
-import org.springframework.web.util.UrlPathHelper;
 
 /**
  * Component that discovers request mappings in its application context and
@@ -204,12 +203,12 @@ public class HomeController implements ApplicationContextAware, InitializingBean
 	 * 
 	 * @return a map of URI pattern to request methods accepted
 	 */
-	@RequestMapping(value = { "/home" }, method = RequestMethod.GET)
+	@RequestMapping(value = { "/home", "/home.json" }, method = RequestMethod.GET)
 	public String getResources(HttpServletRequest request, ModelMap model) {
 
 		String servletPath = this.servletPath;
 		if (servletPath == null) {
-			servletPath = new UrlPathHelper().getServletPath(request);
+			servletPath = request.getPathInfo() == null ? "" : request.getServletPath();
 		}
 		model.addAttribute("servletPath", servletPath);
 		List<ResourceInfo> resources = new ArrayList<ResourceInfo>();

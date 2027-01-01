@@ -81,7 +81,11 @@ public class SimpleJobService implements JobService {
 			return operator.restart(last);
 		}
 		var incrementer = job.getJobParametersIncrementer();
-		return operator.start(job, incrementer == null ? parameters : incrementer.getNext(parameters));
+		if (incrementer == null) {
+			return operator.start(job, parameters);
+		}
+		// JobOperator.start derives its own parameters for incrementable jobs.
+		return operator.run(job, incrementer.getNext(parameters));
 	}
 
 	@Override
@@ -184,10 +188,8 @@ public class SimpleJobService implements JobService {
 
 	@Override
 	public JobParameters getLastJobParameters(String name) throws NoSuchJobException {
-		requireJob(name);
-		var instance = repository.getLastJobInstance(name);
-		var execution = instance == null ? null : repository.getLastJobExecution(instance);
-		return execution == null ? new JobParameters() : execution.getJobParameters();
+		return listJobExecutionsForJob(name, 0, 1).stream().findFirst()
+				.map(JobExecution::getJobParameters).orElseGet(JobParameters::new);
 	}
 
 	@Override

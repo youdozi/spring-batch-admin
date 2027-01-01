@@ -2,6 +2,8 @@ package org.springframework.batch.admin.sample;
 
 import java.net.CookieManager;
 import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -16,6 +18,15 @@ import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.job.parameters.RunIdIncrementer;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.repeat.RepeatStatus;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -103,6 +114,114 @@ public class BatchAdminApplicationTests {
 		assertEquals(400, request(http, "/batch/executions/" + completedId + "?restart=true",
 				"PUT", null, token, true).statusCode());
 		assertFalse(request(http, "/jobs/executions/" + completedId, "GET", null, null, true).body().contains("stopForm"));
+	}
+
+	@Test
+	public void incrementableLaunchKeepsCustomerAndIncrementsSuppliedRunId() throws Exception {
+		var http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+		String token = csrf(request(http, "/jobs/incrementingExample", "GET", null, null, true).body());
+		assertEquals(200, request(http, "/jobs/incrementingExample", "POST",
+				form("customer=sample", token), null, true).statusCode());
+		var first = jobs.listJobExecutionsForJob("incrementingExample", 0, 1).iterator().next();
+		assertEquals(BatchStatus.COMPLETED, first.getStatus());
+		assertEquals("sample", first.getJobParameters().getString("customer"));
+		assertEquals(Long.valueOf(1), first.getJobParameters().getLong("run.id"));
+		assertTrue(first.getJobParameters().getParameter("customer").identifying());
+		assertEquals(201, request(http, "/batch/executions?jobname=incrementingExample", "POST",
+				"jobParameters=" + encode("customer=sample,run.id=41"), token, true).statusCode());
+		var second = jobs.listJobExecutionsForJob("incrementingExample", 0, 1).iterator().next();
+		assertEquals(BatchStatus.COMPLETED, second.getStatus());
+		assertEquals("sample", second.getJobParameters().getString("customer"));
+		assertTrue(second.getJobParameters().getParameter("customer").identifying());
+		assertEquals(Long.valueOf(42), second.getJobParameters().getLong("run.id"));
+		assertFalse(first.getJobInstance().getId() == second.getJobInstance().getId());
+		assertEquals(2, jobs.countJobInstances("incrementingExample"));
+	}
+
+	@Test
+	public void legacySuffixRoutesRenderJsonAndRss() throws Exception {
+		var http = HttpClient.newHttpClient();
+		var mapper = JsonMapper.builder().build();
+		var execution = jobs.launch("javaJob", new JobParametersBuilder().addString("probe", "legacyViews").toJobParameters());
+		String id = Long.toString(execution.getId());
+		assertTrue(mapper.readTree(representation(http, "/jobs.json", "application/json")).path("jobs").path("registrations").has("javaJob"));
+		assertTrue(mapper.readTree(representation(http, "/home.json", "application/json"))
+				.path("feed").path("link").asString().endsWith("/home.json"));
+		assertEquals("javaJob", mapper.readTree(representation(http, "/jobs/javaJob.json", "application/json"))
+				.path("job").path("name").asString());
+		var detail = mapper.readTree(representation(http, "/jobs/executions/" + id + ".json", "application/json"))
+				.path("jobExecution");
+		assertEquals(id, detail.path("id").asString());
+		assertEquals("COMPLETED", detail.path("status").asString());
+		assertTrue(detail.path("stepExecutions").has("step1"));
+		var rss = representation(http, "/jobs/executions.rss", "text/xml");
+		var xml = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
+				.parse(new java.io.ByteArrayInputStream(rss.getBytes(StandardCharsets.UTF_8)));
+		assertEquals("rss", xml.getDocumentElement().getTagName());
+		assertTrue(rss.contains("/jobs/executions/" + id + "</link>"));
+	}
+
+	@Test
+	public void launchSuggestsParametersFromRestartOfOlderInstance() throws Exception {
+		var first = jobs.launch("restartExample", new JobParametersBuilder()
+				.addString("marker", "older").addLong("sampleNumber", 41L, false).toJobParameters());
+		var second = jobs.launch("restartExample", new JobParametersBuilder()
+				.addString("marker", "newer").addLong("sampleNumber", 99L, false).toJobParameters());
+		assertEquals(BatchStatus.FAILED, first.getStatus());
+		assertEquals(BatchStatus.FAILED, second.getStatus());
+		var restarted = jobs.restart(first.getId());
+		assertEquals(first.getJobInstance().getId(), restarted.getJobInstance().getId());
+		assertEquals(BatchStatus.COMPLETED, restarted.getStatus());
+		var http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+		var html = request(http, "/jobs/restartExample", "GET", null, null, true).body();
+		var field = Pattern.compile("<textarea[^>]*name=\"jobParameters\"[^>]*>(.*?)</textarea>", Pattern.DOTALL).matcher(html);
+		assertTrue(field.find());
+		String suggested = field.group(1);
+		assertTrue(suggested.contains("marker=older"));
+		assertTrue(suggested.contains("sampleNumber=41,java.lang.Long,false"));
+		assertFalse(suggested.contains("newer"));
+		int before = jobs.countJobExecutionsForJob("restartExample");
+		var submitted = request(http, "/jobs/restartExample", "POST",
+				form(suggested.replace("marker=older", "marker=copied"), csrf(html)), null, true);
+		assertEquals(200, submitted.statusCode());
+		assertEquals(before + 1, jobs.countJobExecutionsForJob("restartExample"));
+		var latest = jobs.listJobExecutionsForJob("restartExample", 0, 1).iterator().next();
+		assertEquals("copied", latest.getJobParameters().getString("marker"));
+		assertEquals(Long.valueOf(41), latest.getJobParameters().getLong("sampleNumber"));
+		assertFalse(latest.getJobParameters().getParameter("sampleNumber").identifying());
+	}
+
+	private String representation(HttpClient http, String path, String contentType) throws Exception {
+		var response = request(http, path, "GET", null, null, true);
+		assertEquals(response.body(), 200, response.statusCode());
+		assertTrue(response.headers().firstValue("Content-Type").orElseThrow().startsWith(contentType));
+		return response.body();
+	}
+
+	private String csrf(String html) {
+		var token = Pattern.compile("name=\"_csrf\" value=\"([^\"]+)").matcher(html);
+		assertTrue(token.find());
+		return token.group(1);
+	}
+
+	private String form(String parameters, String token) {
+		return "_csrf=" + encode(token) + "&origin=job&jobParameters=" + encode(parameters);
+	}
+
+	private String encode(String value) {
+		return URLEncoder.encode(value, StandardCharsets.UTF_8);
+	}
+
+	@TestConfiguration
+	static class IncrementingJobConfiguration {
+
+		@Bean
+		Job incrementingExample(JobRepository repository, PlatformTransactionManager transactions) {
+			var step = new StepBuilder("incrementingStep", repository)
+					.tasklet((contribution, context) -> RepeatStatus.FINISHED, transactions).build();
+			return new JobBuilder("incrementingExample", repository).incrementer(new RunIdIncrementer())
+					.start(step).build();
+		}
 	}
 
 	private HttpResponse<String> request(HttpClient http, String path, String method,

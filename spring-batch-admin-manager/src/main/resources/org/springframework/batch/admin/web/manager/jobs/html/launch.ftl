@@ -33,7 +33,9 @@
 	<script type="text/javascript">
 		<#assign message><@spring.messageText code="invalid.job.parameters" text="Invalid Job Parameters (use comma or new-line separator)"/></#assign>
 		$.validator.addMethod('jobParameters', function (value) { 
-		    return !value || /([\w\.-_\)\(]+=[^,\n]*[,\n])*([\w\.-_\)\(]+=[^,]*$)/m.test(value); 
+		    return value.split(/\r?\n|,(?=[ \t]*[^,=\r\n]+[ \t]*=)/).every(function (entry) {
+		        return !entry.trim() || /^[ \t]*(?:\\.|[^\s=])+[ \t]*=/.test(entry);
+		    });
 		}, '${message}');
 		$(function(){
 		   $("#launchForm").validate();

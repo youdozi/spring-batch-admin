@@ -194,8 +194,8 @@ public class JobController {
 
 	}
 
-	@RequestMapping(value = "/jobs", method = RequestMethod.GET)
-	public void jobs(ModelMap model, @RequestParam(defaultValue = "0") int startJob,
+	@RequestMapping(value = {"/jobs", "/jobs.json"}, method = RequestMethod.GET)
+	public String jobs(ModelMap model, @RequestParam(defaultValue = "0") int startJob,
 			@RequestParam(defaultValue = "20") int pageSize) {
 		int total = jobService.countJobs();
 		TableUtils.addPagination(model, total, startJob, pageSize, "Job");
@@ -214,6 +214,7 @@ public class JobController {
 			jobs.add(new JobInfo(name, count, null, launchable, incrementable));
 		}
 		model.addAttribute("jobs", jobs);
+		return "jobs";
 	}
 
 }
