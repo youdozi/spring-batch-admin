@@ -140,6 +140,10 @@
 
 	<#else>
 		<p>There is no job execution to display.</p>
+		<#if date??>
+			<@spring.bind path="date" />
+			<@spring.showErrors separator="<br/>" classOrStyle="error" />
+		</#if>
 	</#if>
 	
 </div><!-- job-execution -->

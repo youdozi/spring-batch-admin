@@ -231,11 +231,17 @@ public class JobExecutionController {
 
 	@RequestMapping(value = "/jobs/{jobName}/{jobInstanceId}/executions", method = RequestMethod.POST)
 	public String restart(Model model, @PathVariable String jobName, @PathVariable long jobInstanceId,
-			@ModelAttribute("date") Date date, Errors errors) {
+			@ModelAttribute("date") Date date, Errors errors, HttpServletResponse response) {
 
 		try {
 
 			Collection<JobExecution> jobExecutions = jobService.getJobExecutionsForJobInstance(jobName, jobInstanceId);
+			if (jobExecutions.isEmpty()) {
+				errors.reject("no.such.job.instance", new Object[] { jobInstanceId },
+						"There is no such job instance with an execution (" + jobInstanceId + ")");
+				response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+				return "jobs/execution";
+			}
 			model.addAttribute(new JobInfo(jobName, jobExecutions.size() + 1));
 			JobExecution jobExecution = jobExecutions.iterator().next();
 			model.addAttribute(new JobExecutionInfo(jobExecution, timeZone));

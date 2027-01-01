@@ -174,7 +174,7 @@ public class JobExecutionControllerTests {
 		when(jobService.restart(123L)).thenReturn(jobExecution);
 
 		ExtendedModelMap model = new ExtendedModelMap();
-		String result = controller.restart(model, "foo", 11L, null, null);
+		String result = controller.restart(model, "foo", 11L, null, null, null);
 		// JobExecution, Job
 		assertEquals(2, model.size());
 		assertEquals("jobs/execution", result);

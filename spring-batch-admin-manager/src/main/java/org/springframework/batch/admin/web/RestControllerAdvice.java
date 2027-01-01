@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Central class for behavior common to all REST controllers.
@@ -59,16 +60,16 @@ public class RestControllerAdvice {
 	 */
 
 	/**
-	 * Handles the case where client submitted an ill valued request (missing parameter).
+	 * Handles missing or malformed request arguments.
 	 *
 	 * @param e exception to be handled
 	 *
 	 * @return VndErrors see {@link VndErrors}
 	 */
-	@ExceptionHandler
+	@ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	@ResponseBody
-	public List<RestError> onMissingServletRequestParameterException(MissingServletRequestParameterException e) {
+	public List<RestError> onInvalidRequestArgument(Exception e) {
 		String logref = logDebug(e);
 		return List.of(new RestError(logref, e.getMessage()));
 	}

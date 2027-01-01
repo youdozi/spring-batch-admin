@@ -121,6 +121,48 @@ public class BatchAdminApplicationTests {
 	}
 
 	@Test
+	public void invalidExecutionAndInstanceIdsReturnClientErrorsWithoutRestarting() throws Exception {
+		var http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+		var malformed = request(http, "/batch/executions/not-numeric", "GET", null, null, true);
+		assertEquals(400, malformed.statusCode());
+		assertTrue(malformed.headers().firstValue("Content-Type").orElseThrow().startsWith("application/json"));
+		var error = JsonMapper.builder().build().readTree(malformed.body()).get(0);
+		assertEquals("MethodArgumentTypeMismatchException", error.path("logref").asString());
+		assertTrue(error.path("message").asString().contains("executionId"));
+
+		String jobName = "restartExample";
+		var failed = jobs.launch(jobName, new JobParametersBuilder().addString("probe", "restartClientErrors").toJobParameters());
+		assertEquals(BatchStatus.FAILED, failed.getStatus());
+		long instanceId = failed.getJobInstance().getId();
+		int instanceCount = jobs.countJobInstances(jobName);
+		int executionCount = jobs.countJobExecutionsForJob(jobName);
+		String detailPath = "/jobs/executions/" + failed.getId();
+		var detail = request(http, detailPath, "GET", null, null, true);
+		assertEquals(200, detail.statusCode());
+		assertTrue(detail.body().contains("restartForm"));
+		String restartForm = "_csrf=" + encode(csrf(detail.body())) + "&restart=Restart";
+		var missing = request(http, "/jobs/restartExample/99999/executions", "POST", restartForm, null, true);
+		assertEquals(404, missing.statusCode());
+		assertTrue(missing.headers().firstValue("Content-Type").orElseThrow().startsWith("text/html"));
+		assertTrue(missing.body().contains("There is no such job instance with an execution (99999)"));
+		assertEquals(instanceCount, jobs.countJobInstances(jobName));
+		assertEquals(executionCount, jobs.countJobExecutionsForJob(jobName));
+		assertEquals(BatchStatus.FAILED, jobs.getJobExecution(failed.getId()).getStatus());
+
+		var restarted = request(http, "/jobs/restartExample/" + instanceId + "/executions", "POST", restartForm, null, true);
+		assertEquals(200, restarted.statusCode());
+		assertTrue(restarted.body().contains("COMPLETED"));
+		assertEquals(instanceCount, jobs.countJobInstances(jobName));
+		assertEquals(executionCount + 1, jobs.countJobExecutionsForJob(jobName));
+		var history = jobs.getJobExecutionsForJobInstance(jobName, instanceId).stream().toList();
+		assertEquals(2, history.size());
+		assertEquals(BatchStatus.COMPLETED, history.get(0).getStatus());
+		assertEquals(failed.getJobParameters(), history.get(0).getJobParameters());
+		assertEquals(failed.getId(), history.get(1).getId());
+		assertEquals(BatchStatus.FAILED, history.get(1).getStatus());
+	}
+
+	@Test
 	public void incrementableLaunchKeepsCustomerAndIncrementsSuppliedRunId() throws Exception {
 		var http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
 		String token = csrf(request(http, "/jobs/incrementingExample", "GET", null, null, true).body());
