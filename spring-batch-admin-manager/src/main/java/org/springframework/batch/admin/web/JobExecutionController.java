@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.TimeZone;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -215,6 +216,17 @@ public class JobExecutionController {
 		}
 		return "jobs/executions";
 
+	}
+
+	@RequestMapping(value = { "/jobs/{jobName}/{jobInstanceId}/executions.json", "/jobs/{jobName}/{jobInstanceId}.json" },
+			method = RequestMethod.GET)
+	public String listForInstanceJson(Model model, @PathVariable String jobName, @PathVariable long jobInstanceId,
+			@ModelAttribute("date") Date date, Errors errors, HttpServletResponse response) {
+		String view = listForInstance(model, jobName, jobInstanceId, date, errors);
+		if (errors.hasErrors()) {
+			response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+		}
+		return view;
 	}
 
 	@RequestMapping(value = "/jobs/{jobName}/{jobInstanceId}/executions", method = RequestMethod.POST)

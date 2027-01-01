@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.TimeZone;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.batch.admin.domain.JobExecutionInfo;
 import org.springframework.batch.admin.domain.StepExecutionHistory;
@@ -116,6 +117,16 @@ public class StepExecutionController {
 
 		return "jobs/executions/step";
 
+	}
+
+	@RequestMapping(value = "/jobs/executions/{jobExecutionId}/steps/{stepExecutionId}.json", method = RequestMethod.GET)
+	public String detailJson(Model model, @PathVariable Long jobExecutionId, @PathVariable Long stepExecutionId,
+			@ModelAttribute("date") Date date, Errors errors, HttpServletResponse response) {
+		String view = detail(model, jobExecutionId, stepExecutionId, date, errors);
+		if (errors.hasErrors()) {
+			response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+		}
+		return view;
 	}
 
 	@RequestMapping(value = "/jobs/executions/{jobExecutionId}/steps/{stepExecutionId}/progress", method = RequestMethod.GET)

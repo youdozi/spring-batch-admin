@@ -41,6 +41,7 @@ import org.springframework.batch.core.step.NoSuchStepException;
 import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.step.ListableStepLocator;
 import org.springframework.batch.core.step.Step;
+import org.springframework.dao.EmptyResultDataAccessException;
 
 public class SimpleJobService implements JobService {
 
@@ -234,11 +235,17 @@ public class SimpleJobService implements JobService {
 	public StepExecution getStepExecution(Long executionId, Long stepId)
 			throws NoSuchJobExecutionException, NoSuchStepExecutionException {
 		getJobExecution(executionId);
-		var step = repository.getStepExecution(stepId);
-		if (step == null || step.getJobExecution().getId() != executionId) {
-			throw new NoSuchStepExecutionException("No step execution with id=" + stepId + " in execution " + executionId);
+		String missingStep = "No step execution with id=" + stepId + " in execution " + executionId;
+		try {
+			var step = repository.getStepExecution(stepId);
+			if (step != null && step.getJobExecution().getId() == executionId) {
+				return step;
+			}
 		}
-		return step;
+		catch (EmptyResultDataAccessException e) {
+			throw new NoSuchStepExecutionException(missingStep, e);
+		}
+		throw new NoSuchStepExecutionException(missingStep);
 	}
 
 	@Override

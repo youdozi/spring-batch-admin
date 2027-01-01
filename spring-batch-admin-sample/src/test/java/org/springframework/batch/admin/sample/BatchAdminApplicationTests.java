@@ -9,6 +9,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.util.Base64;
+import java.util.List;
 import java.util.regex.Pattern;
 
 import org.junit.Test;
@@ -39,9 +40,12 @@ import static org.junit.Assert.assertTrue;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-		"spring.security.user.name=integration", "spring.security.user.password=integration-local"
+		"spring.security.user.name=integration", "spring.security.user.password=integration-local",
+		"server.servlet.context-path=/admin"
 })
 public class BatchAdminApplicationTests {
+
+	private static final String CONTEXT_PATH = "/admin";
 
 	@LocalServerPort
 	private int port;
@@ -162,6 +166,71 @@ public class BatchAdminApplicationTests {
 	}
 
 	@Test
+	public void legacyJsonLinksConnectJobInstanceExecutionsAndStep() throws Exception {
+		var http = HttpClient.newHttpClient();
+		var mapper = JsonMapper.builder().build();
+		var execution = jobs.launch("javaJob",
+				new JobParametersBuilder().addString("probe", "followLinks").toJobParameters());
+		String instanceId = Long.toString(execution.getJobInstance().getId());
+		String executionId = Long.toString(execution.getId());
+		String stepId = Long.toString(execution.getStepExecutions().iterator().next().getId());
+		String instancePath = "/jobs/javaJob/" + instanceId;
+		String executionPath = "/jobs/executions/" + executionId;
+
+		var registration = mapper.readTree(representation(http, "/jobs.json", "application/json"))
+				.path("jobs").path("registrations").path("javaJob");
+		var job = mapper.readTree(followJsonLink(http, registration.path("resource").asString(), "/jobs/javaJob.json"))
+				.path("job");
+		assertEquals("javaJob", job.path("name").asString());
+		var instance = job.path("jobInstances").path(instanceId);
+		assertEquals(1, instance.path("executionCount").asInt());
+		var collection = mapper.readTree(followJsonLink(http, instance.path("resource").asString(),
+				instancePath + "/executions.json")).path("jobInstance");
+		assertEquals(Long.parseLong(instanceId), collection.path("id").asLong());
+		assertEquals("javaJob", collection.path("jobName").asString());
+		var entry = collection.path("jobExecutions").path(executionId);
+		assertEquals("COMPLETED", entry.path("status").asString());
+		assertEquals("followLinks,java.lang.String,true", entry.path("jobParameters").path("probe").asString());
+		var detail = mapper.readTree(followJsonLink(http, entry.path("resource").asString(),
+				executionPath + ".json")).path("jobExecution");
+		assertEquals(executionId, detail.path("id").asString());
+		assertEquals(collection, mapper.readTree(followJsonLink(http, detail.path("jobInstance").path("resource").asString(),
+				instancePath + ".json")).path("jobInstance"));
+		var step = detail.path("stepExecutions").path("step1");
+		assertEquals(stepId, step.path("id").asString());
+		var stepDetail = mapper.readTree(followJsonLink(http, step.path("resource").asString(),
+				executionPath + "/steps/" + stepId + ".json"));
+		assertEquals(stepId, stepDetail.path("stepExecution").path("id").asString());
+		assertEquals("COMPLETED", stepDetail.path("stepExecution").path("status").asString());
+		var backlink = stepDetail.path("jobExecution");
+		assertEquals(executionId, backlink.path("id").asString());
+		assertEquals(detail, mapper.readTree(followJsonLink(http, backlink.path("resource").asString(),
+				executionPath + ".json")).path("jobExecution"));
+	}
+
+	@Test
+	public void legacyJsonInstanceAndStepRoutesRejectInvalidOrUnrelatedIds() throws Exception {
+		var http = HttpClient.newHttpClient();
+		var mapper = JsonMapper.builder().build();
+		var first = jobs.launch("javaJob", new JobParametersBuilder().addString("probe", "firstJsonErrors").toJobParameters());
+		var second = jobs.launch("javaJob", new JobParametersBuilder().addString("probe", "secondJsonErrors").toJobParameters());
+		String execution = "/jobs/executions/" + first.getId() + "/steps/";
+		for (String path : List.of("/jobs/javaJob/99999.json", "/jobs/javaJob/99999/executions.json",
+				"/jobs/restartExample/" + first.getJobInstance().getId() + ".json",
+				execution + "99999.json", execution + second.getStepExecutions().iterator().next().getId() + ".json",
+				"/jobs/executions/99999/steps/" + first.getStepExecutions().iterator().next().getId() + ".json")) {
+			var response = request(http, path, "GET", null, null, true);
+			assertEquals(path + " " + response.body(), 404, response.statusCode());
+			assertTrue(response.headers().firstValue("Content-Type").orElseThrow().startsWith("application/json"));
+			assertFalse(mapper.readTree(response.body()).path("errors").isEmpty());
+		}
+		for (String path : List.of("/jobs/javaJob/invalid.json", "/jobs/javaJob/invalid/executions.json",
+				execution + "invalid.json", "/jobs/executions/invalid/steps/1.json")) {
+			assertEquals(path, 400, request(http, path, "GET", null, null, true).statusCode());
+		}
+	}
+
+	@Test
 	public void launchSuggestsParametersFromRestartOfOlderInstance() throws Exception {
 		var first = jobs.launch("restartExample", new JobParametersBuilder()
 				.addString("marker", "older").addLong("sampleNumber", 41L, false).toJobParameters());
@@ -198,6 +267,11 @@ public class BatchAdminApplicationTests {
 		return response.body();
 	}
 
+	private String followJsonLink(HttpClient http, String link, String path) throws Exception {
+		assertEquals("http://127.0.0.1:" + port + CONTEXT_PATH + path, link);
+		return representation(http, path, "application/json");
+	}
+
 	private String csrf(String html) {
 		var token = Pattern.compile("name=\"_csrf\" value=\"([^\"]+)").matcher(html);
 		assertTrue(token.find());
@@ -226,7 +300,7 @@ public class BatchAdminApplicationTests {
 
 	private HttpResponse<String> request(HttpClient http, String path, String method,
 			String body, String csrf, boolean authenticate) throws Exception {
-		var builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+		var builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + CONTEXT_PATH + path))
 				.header("Accept", path.startsWith("/batch") ? "application/json" : "text/html")
 				.method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
 		if (authenticate) {

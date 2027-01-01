@@ -1,17 +1,17 @@
 <#import "/spring.ftl" as spring />
 <#if jobInfo?? && jobInfo.jobInstanceId??>"jobInstance" : {
 	"id" : ${jobInfo.jobInstanceId?c}, 
-	"jobName" : "${jobInfo.name}",</#if>
+	"jobName" : "${jobInfo.name?json_string}"<#if jobExecutions?? && jobExecutions?size!=0>,</#if></#if>
 	<#if jobExecutions?? && jobExecutions?size!=0>
 	"jobExecutions" : {<#list jobExecutions as jobExecutionInfo><#assign url><@spring.url relativeUrl="${servletPath}/jobs/executions/${jobExecutionInfo.id?c}.json"/></#assign>
-		"${jobExecutionInfo.id}" : {
+		"${jobExecutionInfo.id?c}" : {
 			"status" : "${jobExecutionInfo.jobExecution.status}",
 			"startDate" : "${jobExecutionInfo.startDate}",
 			"startTime" : "${jobExecutionInfo.startTime}",
 			"duration" : "${jobExecutionInfo.duration}",
 			"resource" : "${baseUrl}${url}",
 			"jobParameters" : {<#assign params=jobExecutionInfo.jobParameters/><#list params?keys as param>
-				"${param}" : "${params[param]}"<#if param_index != params?size-1>,</#if></#list>
+				"${param?json_string}" : "${params[param]?json_string}"<#if param_index != params?size-1>,</#if></#list>
 			}
 		}<#if jobExecutionInfo_index != jobExecutions?size-1>,</#if></#list>
 	}<#if nextJobExecution?? || previousJobExecution??>,
@@ -24,4 +24,4 @@
 		"previous" : "${baseUrl}${executions_url}?startJobExecution=${previousJobExecution?c}&pageSize=${pageSize!20}"</#if>
 	}
 	</#if>
-<#if jobInfo?? && jobInfo.jobInstanceId??>}</#if></#if>
+</#if><#if jobInfo?? && jobInfo.jobInstanceId??>}</#if>
