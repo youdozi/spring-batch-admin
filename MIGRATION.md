@@ -118,6 +118,77 @@ migration guides for the relevant database. The sample initializes only
 embedded schemas. For an external repository, align the Batch table prefix and
 supply Admin with the same JDBC data source as the job repository.
 
+#### Rehearsing a PostgreSQL metadata upgrade
+
+The Spring Batch migration guides recommend completing or abandoning failed
+executions in their source version before the corresponding major upgrade.
+See the historical data access notes for
+[Batch 5](https://github.com/spring-projects/spring-batch/wiki/Spring-Batch-5.0-Migration-Guide#historical-data-access-implications)
+and [Batch 6](https://github.com/spring-projects/spring-batch/wiki/Spring-Batch-6.0-Migration-Guide#historical-data-access-implications).
+
+1. Rehearse against disposable PostgreSQL copies with the source and target
+   Batch runtimes available. Capture a consistent logical backup of the
+   metadata schema and data before applying any DDL. Restore it into a
+   separate database and check the instance, execution and step IDs, job keys,
+   typed parameter values, identifying flags, both context tables, and
+   sequence positions. Use the source runtime to verify lookup by job name
+   and identifying parameters. Keep that baseline intact.
+2. Select the PostgreSQL migration scripts for the actual source schema.
+   The rehearsal applied the
+   [5.0 script bundled with Batch 6.1.1](https://github.com/spring-projects/spring-batch/blob/v6.1.1/spring-batch-core/src/main/resources/org/springframework/batch/core/migration/5.0/migration-postgresql.sql)
+   and then the
+   [bundled 6.0 script](https://github.com/spring-projects/spring-batch/blob/v6.1.1/spring-batch-core/src/main/resources/org/springframework/batch/core/migration/6.0/migration-postgresql.sql).
+   The 5.0 DDL drops `DATE_VAL`, `LONG_VAL`, and `DOUBLE_VAL` and changes
+   the parameter columns. Capture the original values before those drops.
+   It also adds step `CREATE_TIME` with an epoch default and makes step
+   `START_TIME` nullable. The 6.0 DDL renames `BATCH_JOB_SEQ` to
+   `BATCH_JOB_INSTANCE_SEQ`. Check that the renamed sequence and the job
+   and step execution sequences will allocate IDs above the existing rows.
+3. Validate historical data with the target runtime. A usable parameter
+   row needs the fully qualified Java type, a value that the configured
+   Batch converter can read, and the original identifying flag. Establish
+   the source time zone before interpreting legacy date values. Check that
+   the configured execution context serializer can read both job and step
+   contexts, and that the target key generator resolves the identifying
+   parameters to the existing instance.
+4. Start Boot against the rehearsed repository with the PostgreSQL JDBC
+   driver on its runtime classpath and
+   `spring.batch.jdbc.initialize-schema=never`. Keep job auto-launch disabled
+   during verification. In the authenticated Admin UI, open the failed
+   execution and its instance history. Compare the execution detail under
+   `/batch/executions/{executionId}` with the stored parameters and context.
+   With the matching job definition registered, use Restart on the
+   disposable copy and verify the same instance ID, a new execution ID and
+   chronological `FAILED` then `COMPLETED` history. Check that both context
+   records carry the expected application checkpoint values and that the
+   unrelated completed history is still readable.
+
+A synthetic rehearsal used a real Batch 3.0.3.RELEASE runner and a
+loopback PostgreSQL 16.10 database. A separate clone rejected the
+[original Batch 5.0.0 PostgreSQL script](https://github.com/spring-projects/spring-batch/blob/v5.0.0/spring-batch-core/src/main/resources/org/springframework/batch/core/migration/5.0/migration-postgresql.sql)
+at `MODIFY COLUMN`. The corrected bundled scripts let the Boot 4.2.1 sample
+with Batch 6.1.1 start. Historical UI and REST reads still returned HTTP 500
+because the DDL left legacy type labels such as `STRING`. Restoring parameter
+types and values exposed a second error when the default Base64 serializer
+encountered legacy XStream JSON.
+
+The successful fixture used a one-time supplemental conversion. It recovered
+typed values from the baseline, used UTC for the legacy date, encoded the
+known short XStream/Jettison job and step maps with the Batch 6 default
+serializer, and recalculated keys with the Batch 6 key generator while
+retaining the instance IDs. Instance 2 retained execution 2 (`FAILED`) and
+gained execution 3 (`COMPLETED`). The identifying parameters, a non-identifying
+parameter, and the job and step checkpoint values survived. The Boot sample
+does not read the saved cursor during business processing.
+
+This result covers one synthetic legacy execution per instance. Production
+data, custom serializers, long contexts stored separately from the short
+context, and multiple historical executions per instance were outside the
+rehearsal. To repeat the rehearsal, start from the original restored baseline.
+Reapplying the DDL or the fixture conversion to converted data is outside
+the tested procedure. Follow the upstream guidance above when planning the
+upgrade of failed jobs.
+
 ### Compatibility
 
 `@EnableBatchAdmin` imports the Admin web configuration and uses the host
