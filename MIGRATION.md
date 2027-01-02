@@ -157,6 +157,12 @@ and [Batch 6](https://github.com/spring-projects/spring-batch/wiki/Spring-Batch-
    during verification. In the authenticated Admin UI, open the failed
    execution and its instance history. Compare the execution detail under
    `/batch/executions/{executionId}` with the stored parameters and context.
+5. Before selecting Restart, isolate the job's business data sources, file
+   and output paths, external APIs and queues, and any other writable
+   destinations as well as the metadata repository. Use test-only
+   credentials and verify that the job routes to nonproduction destinations.
+   If you cannot verify those routes, use a synthetic job with isolated
+   test dependencies.
    With the matching job definition registered, use Restart on the
    disposable copy and verify the same instance ID, a new execution ID and
    chronological `FAILED` then `COMPLETED` history. Check that both context
@@ -184,10 +190,11 @@ does not read the saved cursor during business processing.
 This result covers one synthetic legacy execution per instance. Production
 data, custom serializers, long contexts stored separately from the short
 context, and multiple historical executions per instance were outside the
-rehearsal. To repeat the rehearsal, start from the original restored baseline.
-Reapplying the DDL or the fixture conversion to converted data is outside
-the tested procedure. Follow the upstream guidance above when planning the
-upgrade of failed jobs.
+rehearsal. The rehearsal DDL and fixture conversion are non-idempotent.
+For every repeat, restore the original pre-migration snapshot into a fresh
+disposable database. Discard partially migrated and previously migrated
+copies. Follow the upstream guidance above when planning the upgrade of
+failed jobs.
 
 ### Compatibility
 
